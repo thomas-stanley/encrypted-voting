@@ -25,16 +25,24 @@ def calculate_ciphertext(plaintext, prime_product, int_g):
     ciphertext = (g_to_vote * r_to_prime_product) % prime_product_squared
     return ciphertext
 
+def ciphertext_multiplication(prime_product, int_g, *args):
+    product = 1
+    for value in args:
+        product *= value
+    modulus_product = product % pow(prime_product, 2)
+    return modulus_product
+
 def calculate_plaintext(ciphertext, lambda_totient, mu_inverse_totient, prime_product, int_g):
     ciphertext_to_totient = pow(ciphertext, lambda_totient, pow(prime_product, 2))  # Could precalculate prime product squared from earlier
     l_function = (ciphertext_to_totient - 1) // prime_product  # floor division to keep as integer - DO NOT CHANGE THIS TO NORMAL DIVISION
     plaintext = (l_function * mu_inverse_totient) % prime_product
     return plaintext
 
-PRIME_SIZE = 2048
+PRIME_SIZE = 32
 
 public_key, private_key = initialise_keys(PRIME_SIZE)
-to_encrypt = 37
-ciphertext = calculate_ciphertext(to_encrypt, *public_key)
-plaintext = calculate_plaintext(ciphertext, *private_key, *public_key)
-print(plaintext)
+votes = (1, 0, 1, 0, 0, 0, 1)
+ciphertexts = tuple(calculate_ciphertext(vote, *public_key) for vote in votes)
+combined_ciphertext = ciphertext_multiplication(*public_key, *ciphertexts)
+plaintext_summation = calculate_plaintext(combined_ciphertext, *private_key, *public_key)
+print(plaintext_summation)
