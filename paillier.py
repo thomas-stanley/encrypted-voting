@@ -5,7 +5,7 @@ def initialise_keys(prime_size):
     prime_equal_length = False
     while not prime_equal_length:
         prime_1, prime_2 = number.getPrime(PRIME_SIZE), number.getPrime(PRIME_SIZE)  # p and q, for now I use a library to get primes
-        prime_equal_length = len(str(prime_1)) == len(str(prime_2))
+        prime_equal_length = prime_1.bit_length() == prime_2.bit_length()
 
 
     prime_product = prime_1 * prime_2  # n
@@ -34,15 +34,19 @@ def ciphertext_multiplication(prime_product, int_g, *args):
 
 def calculate_plaintext(ciphertext, lambda_totient, mu_inverse_totient, prime_product, int_g):
     ciphertext_to_totient = pow(ciphertext, lambda_totient, pow(prime_product, 2))  # Could precalculate prime product squared from earlier
-    l_function = (ciphertext_to_totient - 1) // prime_product  # floor division to keep as integer - DO NOT CHANGE THIS TO NORMAL DIVISION
+    l_function = (ciphertext_to_totient - 1) // prime_product  # Integer division to keep as integer - DO NOT CHANGE THIS TO NORMAL DIVISION
     plaintext = (l_function * mu_inverse_totient) % prime_product
     return plaintext
 
-PRIME_SIZE = 32
+PRIME_SIZE = 2048
 
 public_key, private_key = initialise_keys(PRIME_SIZE)
 votes = (1, 0, 1, 0, 0, 0, 1)
 ciphertexts = tuple(calculate_ciphertext(vote, *public_key) for vote in votes)
 combined_ciphertext = ciphertext_multiplication(*public_key, *ciphertexts)
+with open("ciphertext.txt", "w") as file:
+    file.write(str(combined_ciphertext))
+with open("privatekey.txt", "w") as file:
+    file.write(f"{private_key[0]}\n{private_key[1]}")
 plaintext_summation = calculate_plaintext(combined_ciphertext, *private_key, *public_key)
 print(plaintext_summation)
