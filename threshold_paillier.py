@@ -1,37 +1,28 @@
 from Crypto.Random import random
 import math
-
-
-with open("safe_prime.txt", "r") as file:
-    P_SAFE = int(file.readline().strip("\n"))
-    Q_SAFE = int(file.readline().strip("\n"))
-
-PRIME_PRODUCT = P_SAFE * Q_SAFE
-
-P_GERMAIN = (P_SAFE - 1) // 2  # We already know it's safe so can do integer division
-Q_GERMAIN = (Q_SAFE - 1) // 2
-
-M_PRODUCT = P_GERMAIN * Q_GERMAIN
-
-BETA_RANDOM = random.randint(1, PRIME_PRODUCT - 1)
-
-A_RANDOM, B_RANDOM = random.randint(1, PRIME_PRODUCT - 1), random.randint(1, PRIME_PRODUCT - 1)
-
-
-G_VALUE = (pow(1 + PRIME_PRODUCT, A_RANDOM, PRIME_PRODUCT ** 2) * pow(B_RANDOM, PRIME_PRODUCT, PRIME_PRODUCT ** 2)) % (PRIME_PRODUCT ** 2)
-
-SECRET_KEY = BETA_RANDOM * M_PRODUCT
-
-
-THETA = (A_RANDOM * M_PRODUCT * BETA_RANDOM) % PRIME_PRODUCT
-PUBLIC_KEY = (G_VALUE, PRIME_PRODUCT, THETA)
+from utilities import generate_safe_prime
 
 def encrypt_plaintext(M, g, N, theta):
     x = random.randint(1, N - 1)
-    CIPHERTEXT = (pow(g, M, N ** 2) * pow(x, N, N ** 2)) % N ** 2
-    return CIPHERTEXT
+    ciphertext = (pow(g, M, N ** 2) * pow(x, N, N ** 2)) % N ** 2
+    return ciphertext
 
-votes = (0, 1, 1, 0, 1)
+
+P_SAFE, Q_SAFE = generate_safe_prime(), generate_safe_prime()  # Default prime length is 2048 bits
+P_GERMAIN, Q_GERMAIN = (P_SAFE - 1) // 2, (Q_SAFE - 1) // 2  # We already know it's safe so can do integer division
+
+PRIME_PRODUCT = P_SAFE * Q_SAFE
+M_PRODUCT = P_GERMAIN * Q_GERMAIN
+
+BETA_RANDOM, A_RANDOM, B_RANDOM = random.randint(1, PRIME_PRODUCT - 1), random.randint(1, PRIME_PRODUCT - 1), random.randint(1, PRIME_PRODUCT - 1)
+
+G_VALUE = (pow(PRIME_PRODUCT + 1, A_RANDOM, PRIME_PRODUCT ** 2) * pow(B_RANDOM, PRIME_PRODUCT, PRIME_PRODUCT ** 2)) % (PRIME_PRODUCT ** 2)
+THETA = (A_RANDOM * M_PRODUCT * BETA_RANDOM) % PRIME_PRODUCT
+
+SECRET_KEY = BETA_RANDOM * M_PRODUCT
+PUBLIC_KEY = (G_VALUE, PRIME_PRODUCT, THETA)
+
+votes = (0, 1, 1, 0, 1, 0, 1)
 ciphertext_product = 1
 for value in votes:
     CIPHERTEXT = encrypt_plaintext(value, *PUBLIC_KEY)
