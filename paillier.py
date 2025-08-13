@@ -18,6 +18,7 @@ def initialise_keys(prime_size):
     return public_key, private_key
 
 def calculate_ciphertext(plaintext, prime_product, int_g):
+    # This r might need to be updated to be instead a random integer from Z*(N^2)
     random_r = random.randint(1, (prime_product - 1)) # 0 < r < n, for now, no checks that gcd(r, n) != 1 as it is so unlikely
     prime_product_squared = pow(prime_product, 2)
     g_to_vote = pow(int_g, plaintext, prime_product_squared)
