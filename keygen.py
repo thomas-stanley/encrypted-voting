@@ -8,7 +8,7 @@ def generate_keys():
 
     n = p_safe * q_safe
     n_squared = n ** 2
-    m = p_germain * q_germain
+    m = p_germain * q_germain  # This most likely can instead be (p-1)(q-1)
 
     beta, a, b = random.randint(1, n - 1), random.randint(1, n - 1), random.randint(1, n - 1)
 
@@ -17,5 +17,6 @@ def generate_keys():
 
     secret_key = beta * m
     public_key = (g, n, theta)
+    field = n * m
 
-    return secret_key, public_key
+    return secret_key, public_key, field
