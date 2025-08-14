@@ -1,6 +1,8 @@
 from Crypto.Random import random
 import math
+import multiprocessing
 from keygen import generate_keys
+from decorators import timer
 
 class Paillier:
     
@@ -15,9 +17,10 @@ class Paillier:
         return ciphertext
     
     def decrypt_ciphertext(self, ciphertext):
+        self.ciphertext = ciphertext
         self.initialise_polynomial()
         self.create_shards()
-        self.partial_decrypt(ciphertext)
+        self.parallel_decrypt()
         self.merge_decryption_shares()
         return self.deciphered_plaintext
     
@@ -43,6 +46,18 @@ class Paillier:
 
         self.shards = tuple(shards)  # Immutable
 
+    def parallel_decrypt(self):
+        with multiprocessing.Pool() as pool:
+            decryption_shares = pool.map(self.parallel_partial_decrypt, self.shards)
+
+        self.decryption_shares = tuple(decryption_shares)
+    
+    def parallel_partial_decrypt(self, party):
+        exponent = 2 * party[1] * math.factorial(self.SHARES)
+        partial_decryption = pow(self.ciphertext, exponent, self.n_squared)
+        return (party[0], partial_decryption)
+
+    """
     def partial_decrypt(self, ciphertext):  # This can be changed for performance to only decrypt with the required subset.
         decryption_shares = []
         for party in self.shards:
@@ -52,7 +67,7 @@ class Paillier:
             decryption_shares.append((party[0], partial_decryption))
         
         self.decryption_shares = tuple(decryption_shares)
-
+    """
     def merge_decryption_shares(self):
         partial_plaintext_product = 1
         for party_index in range(self.RECONSTRUCTION_SUBSET):  # I have to reassign j later to make it easier for indexing the partial plaintext
