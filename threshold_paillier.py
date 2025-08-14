@@ -3,6 +3,7 @@ import math
 from keygen import generate_keys
 
 class Paillier:
+    
     def __init__(self):
         self.secret_key, self.public_key, self.field = generate_keys()
         self.g, self.n, self.theta = self.public_key
@@ -10,7 +11,7 @@ class Paillier:
 
     def encrypt_plaintext(self, M):  # M should be integer
         x = random.randint(1, self.n - 1)
-        ciphertext = (pow(self.g, M, self.n ** 2) * pow(x, self.n, self.n_squared)) % self.n_squared
+        ciphertext = (pow(self.g, M, self.n_squared) * pow(x, self.n, self.n_squared)) % self.n_squared
         return ciphertext
     
     def decrypt_ciphertext(self, ciphertext):
@@ -21,8 +22,8 @@ class Paillier:
         return self.deciphered_plaintext
     
     def initialise_polynomial(self):
-        self.SHARES = 6
-        self.RECONSTRUCTION_SUBSET = 3
+        self.SHARES = 8
+        self.RECONSTRUCTION_SUBSET = 4
         coefficients = [self.secret_key]
         
         for coeff in range(self.RECONSTRUCTION_SUBSET - 1):
@@ -42,7 +43,7 @@ class Paillier:
 
         self.shards = tuple(shards)  # Immutable
 
-    def partial_decrypt(self, ciphertext):
+    def partial_decrypt(self, ciphertext):  # This can be changed for performance to only decrypt with the required subset.
         decryption_shares = []
         for party in self.shards:
             exponent = 2 * party[1] * math.factorial(self.SHARES)  # 2 * s_i * Delta
