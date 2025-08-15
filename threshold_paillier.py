@@ -27,6 +27,8 @@ class Paillier:
     def initialise_polynomial(self):
         self.SHARES = 8
         self.RECONSTRUCTION_SUBSET = 4
+        self.delta = math.factorial(self.SHARES)
+
         coefficients = [self.secret_key]
         
         for coeff in range(self.RECONSTRUCTION_SUBSET - 1):
@@ -53,21 +55,11 @@ class Paillier:
         self.decryption_shares = tuple(decryption_shares)
     
     def parallel_partial_decrypt(self, party):
-        exponent = 2 * party[1] * math.factorial(self.SHARES)
+        exponent = 2 * party[1] * math.factorial(self.SHARES)  # 2 * s_i * delta
         partial_decryption = pow(self.ciphertext, exponent, self.n_squared)
+        # A verification can be done, I'll implement that later.
         return (party[0], partial_decryption)
 
-    """
-    def partial_decrypt(self, ciphertext):  # This can be changed for performance to only decrypt with the required subset.
-        decryption_shares = []
-        for party in self.shards:
-            exponent = 2 * party[1] * math.factorial(self.SHARES)  # 2 * s_i * Delta
-            partial_decryption = pow(ciphertext, exponent, self.n_squared)
-            # A verification can be done, I'll implement that later
-            decryption_shares.append((party[0], partial_decryption))
-        
-        self.decryption_shares = tuple(decryption_shares)
-    """
     def merge_decryption_shares(self):
         partial_plaintext_product = 1
         for party_index in range(self.RECONSTRUCTION_SUBSET):  # I have to reassign j later to make it easier for indexing the partial plaintext
@@ -78,7 +70,7 @@ class Paillier:
                     numerator *= j_dash
                     denominator *= (j_dash - j)
             product_j_dash = numerator // denominator # Safe to do integer division here after collecting numerators and denominators
-            exponent = 2 * math.factorial(self.SHARES) * product_j_dash
+            exponent = 2 * self.delta * product_j_dash
             to_multiply = pow(partial_plaintext, exponent, self.n_squared)
 
             partial_plaintext_product *= to_multiply
@@ -86,4 +78,4 @@ class Paillier:
 
         plaintexts_through_l = (partial_plaintext_product - 1) // self.n  # Should be okay for integer division
 
-        self.deciphered_plaintext = ((plaintexts_through_l % self.n) * pow(4 * self.theta * (math.factorial(self.SHARES) ** 2), -1, self.n)) % self.n
+        self.deciphered_plaintext = ((plaintexts_through_l % self.n) * pow(4 * self.theta * (self.delta ** 2), -1, self.n)) % self.n
