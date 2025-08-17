@@ -1,13 +1,13 @@
 from Crypto.Random import random
 import math
 import multiprocessing
-from keygen import generate_keys
+from keygen import generate_keys, partially_distributed_generate_keys
 from decorators import timer
 
 class Paillier:
     
     def __init__(self):
-        self.secret_key, self.public_key, self.field = generate_keys()
+        self.secret_key, self.public_key, self.field = partially_distributed_generate_keys()
         self.g, self.n, self.theta = self.public_key
         self.n_squared = self.n ** 2
 
