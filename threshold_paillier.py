@@ -15,6 +15,9 @@ class Paillier:
         self.g, self.n, self.theta = self.public_key
         self.n_squared = self.n ** 2
 
+        u = random.randint(1, self.n_squared - 1)  # The calculation for v is taxing
+        self.v = pow(u, 2, self.n_squared)
+
     def encrypt_plaintext(self, M):  # M should be integer
         x = random.randint(1, self.n - 1)
         ciphertext = (pow(self.g, M, self.n_squared) * pow(x, self.n, self.n_squared)) % self.n_squared
@@ -55,10 +58,12 @@ class Paillier:
         self.decryption_shares = tuple(decryption_shares)
     
     def parallel_partial_decrypt(self, party):
-        exponent = 2 * party[1] * math.factorial(self.SHARES)  # 2 * s_i * delta
-        partial_decryption = pow(self.ciphertext, exponent, self.n_squared)
-        # A verification can be done, I'll implement that later.
-        return (party[0], partial_decryption)
+        exponent = party[1] * self.delta  # s_i * delta
+        partial_decryption = pow(self.ciphertext, exponent * 2, self.n_squared)  # 2 * s_i * delta
+
+        verification_key = pow(self.v, exponent, self.n_squared)
+
+        return (party[0], partial_decryption, verification_key)
 
     def merge_decryption_shares(self):
         partial_plaintext_product = 1
