@@ -55,7 +55,7 @@ class Paillier:
         self.decryption_shares = tuple(decryption_shares)
     
     def parallel_partial_decrypt(self, party):
-        exponent = 2 * party[1] * math.factorial(self.SHARES)  # 2 * s_i * delta
+        exponent = 2 * party[1] * self.delta  # 2 * s_i * delta
         partial_decryption = pow(self.ciphertext, exponent, self.n_squared)
         # A verification can be done, I'll implement that later.
         return (party[0], partial_decryption)
