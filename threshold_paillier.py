@@ -7,7 +7,11 @@ from decorators import timer
 class Paillier:
     
     def __init__(self):
-        self.secret_key, self.public_key, self.field = generate_keys()
+        self.SHARES = 8  # > 3
+        self.RECONSTRUCTION_SUBSET = 4  # >= shares / 2
+        self.delta = math.factorial(self.SHARES)
+
+        self.secret_key, self.public_key, self.field = generate_keys(self.SHARES)
         self.g, self.n, self.theta = self.public_key
         self.n_squared = self.n ** 2
 
@@ -25,10 +29,6 @@ class Paillier:
         return self.deciphered_plaintext
     
     def initialise_polynomial(self):
-        self.SHARES = 8
-        self.RECONSTRUCTION_SUBSET = 4
-        self.delta = math.factorial(self.SHARES)
-
         coefficients = [self.secret_key]
         
         for coeff in range(self.RECONSTRUCTION_SUBSET - 1):
