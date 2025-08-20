@@ -1,0 +1,1 @@
+FLASK_APP=voting_app.py
