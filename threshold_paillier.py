@@ -2,7 +2,6 @@ from Crypto.Random import random
 import math
 import multiprocessing
 from keygen import generate_keys
-from decorators import timer
 
 class Paillier:
     
