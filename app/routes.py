@@ -12,6 +12,6 @@ def index():
 def login():
     form = LoginForm()
     if form.validate_on_submit():
-        flash(f"Voting credentials entered for id {form.login_id.data}")
+        flash("Voting credentials successfully entered")
         return redirect(url_for("index"))
     return render_template("login.html", title="Login", form=form)
