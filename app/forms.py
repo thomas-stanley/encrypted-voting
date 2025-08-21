@@ -1,8 +1,7 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, PasswordField, SubmitField
+from wtforms import PasswordField, SubmitField
 from wtforms.validators import DataRequired
 
 class LoginForm(FlaskForm):
-    login_id = StringField("Login ID", validators=[DataRequired()])
-    password = PasswordField("Password", validators=[DataRequired()])
+    token = PasswordField("Token", validators=[DataRequired()])
     submit = SubmitField("Login")
