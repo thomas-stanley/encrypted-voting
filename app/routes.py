@@ -1,5 +1,7 @@
-from flask import render_template, flash, redirect, url_for
-from flask_login import current_user, login_user, logout_user
+from urllib.parse import urlsplit
+from flask import render_template, flash, redirect, url_for, request
+from flask_login import current_user, login_user, logout_user, login_required
+import sqlalchemy as sa
 from app import app, db
 from app.forms import LoginForm
 from app.models import VoterToken
@@ -10,19 +12,41 @@ def index():
     voting_info = {"topic": "Head Boy"}
     return render_template("index.html", title="Home", voting_info=voting_info)
 
+@app.route("/logs")
+def logs():
+    return render_template("logs.html", title="Logs")
+
+@app.route("/results")
+def results():
+    return render_template("results.html", title="Results")
+
+@app.route("/vote", methods=["GET", "POST"])
+@login_required
+def vote():
+    if current_user.is_anonymous:
+        flash("Please Login First")
+        return redirect(url_for("login"))
+    return render_template("vote.html", title="Vote")
+
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for("index"))
+        flash("Already Logged In")
+        return redirect(url_for("vote"))
     form = LoginForm()
     if form.validate_on_submit():
-        user = db.session.scalar(
-            sa.select(VoterToken).where(VoterToken.token_hash == user.check_token(form.token.data)))
-        if user is None:
-            flash("Invalid Token")
-            return redirect(url_for("login"))
-        login_user(user)
-        return redirect(url_for("index"))  # Will be changed to voting page when added
+        users = db.session.scalar(sa.select(VoterToken))
+        if users is not None:
+            for u in users:
+                if u.check_token(form.token.data):
+                    login_user(u)
+                    next_page = request.args.get("next")
+                    if not next_page or urlsplit(next_page).netloc != "":  # Default move if there is no 'next' or if 'next' is a full url with domain name
+                        next_page = url_for("vote")
+                    return redirect(next_page)
+        flash("Invalid Token")
+        return redirect(url_for("login"))
     return render_template("login.html", title="Login", form=form)
 
 @app.route("/logout")
