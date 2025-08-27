@@ -36,7 +36,8 @@ def login():
         return redirect(url_for("vote"))
     form = LoginForm()
     if form.validate_on_submit():
-        users = db.session.scalars(sa.select(VoterToken))
+        users = db.session.scalars(
+            sa.select(VoterToken).where(VoterToken.spent_at.is_(None)))
         if users is not None:
             for u in users:
                 if u.check_token(form.token.data):
@@ -45,7 +46,7 @@ def login():
                     if not next_page or urlsplit(next_page).netloc != "":  # Default move if there is no 'next' or if 'next' is a full url with domain name
                         next_page = url_for("vote")
                     return redirect(next_page)
-        flash("Invalid Token")
+        flash("Invalid Token or Token Used")
         return redirect(url_for("login"))
     return render_template("login.html", title="Login", form=form)
 
