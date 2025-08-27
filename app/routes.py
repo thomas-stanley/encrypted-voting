@@ -36,7 +36,7 @@ def login():
         return redirect(url_for("vote"))
     form = LoginForm()
     if form.validate_on_submit():
-        users = db.session.scalar(sa.select(VoterToken))
+        users = db.session.scalars(sa.select(VoterToken))
         if users is not None:
             for u in users:
                 if u.check_token(form.token.data):
