@@ -13,6 +13,9 @@ class VoterToken(UserMixin, db.Model):
     def __repr__(self):
         return f"<Token Hash: {self.token_hash}>"
 
+    def get_id(self):  # Load_user by default tries to find 'id' which doesn't exist in my schema so this is required instead
+        return self.token_hash
+
     def check_token(self, token):
         return check_password_hash(self.token_hash, token)
     
