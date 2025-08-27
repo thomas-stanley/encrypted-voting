@@ -12,11 +12,12 @@
     <body>
         <div>
             <a href="{{ url_for('index') }}">Home</a>
-            {# <a href="{{ url_for('logs') }}">Current Logs</a> #}
-            {# <a href="{{ url_for('results') }}">Results</a> #}
+            <a href="{{ url_for('logs') }}">Logs</a>
+            <a href="{{ url_for('results') }}">Results</a>
             {% if current_user.is_anonymous %}
             <a href="{{ url_for('login') }}">Login</a>
             {% else %}
+            <a href="{{ url_for('vote') }}">Vote</a>
             <a href="{{ url_for('logout') }}">Logout</a>
             {% endif %}
         </div>
