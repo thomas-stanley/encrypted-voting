@@ -3,9 +3,10 @@ from typing import Optional
 import sqlalchemy as sa
 import sqlalchemy.orm as so
 from werkzeug.security import check_password_hash
-from app import db
+from flask_login import UserMixin
+from app import db, login
 
-class VoterToken(db.Model):
+class VoterToken(UserMixin, db.Model):
     token_hash: so.Mapped[str] = so.mapped_column(sa.String(256), primary_key=True)  # Unsure how long string should be yet
     spent_at: so.Mapped[Optional[datetime]] = so.mapped_column(sa.TIMESTAMP(), index=True)  # DateTime works with or without brackets
 
@@ -17,3 +18,7 @@ class VoterToken(db.Model):
     
     def set_time(self):
         self.spent_at = sa.func.now()
+
+@login.user_loader
+def load_user(token_hash):
+    return db.session.get(VoterToken, token_hash)
