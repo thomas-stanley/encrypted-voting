@@ -38,7 +38,7 @@ def vote():
         current_user.set_time()  # Adds timestamp
         db.session.commit()
         flash("Vote Successfully Cast! You Can Find It In The Logs")
-        return redirect(url_for("index"))
+        return redirect(url_for("logout"))
     return render_template("vote.html", title="Vote", form=form, voting_info=voting_info)
 
 
