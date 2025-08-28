@@ -41,6 +41,9 @@ def login():
     if current_user.is_authenticated:
         flash("Already Logged In")
         return redirect(url_for("vote"))
+    elif not app.config["VOTING_INFO"]:  # Don't do login if there is no vote on.
+        flash("No Current Vote")
+        return redirect(url_for("index"))
     form = LoginForm()
     if form.validate_on_submit():
         users = db.session.scalars(
