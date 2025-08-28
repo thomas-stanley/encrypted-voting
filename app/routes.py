@@ -9,10 +9,7 @@ from app.models import VoterToken
 @app.route("/")
 @app.route("/index")
 def index():
-    voting_info = {
-        "topic": "Favourite Season",
-        "options": ("Spring", "Summer", "Autumn", "Winter")}
-    return render_template("index.html", title="Home", voting_info=voting_info)
+    return render_template("index.html", title="Home", voting_info=app.config["VOTING_INFO"])
 
 @app.route("/logs")
 def logs():
@@ -28,18 +25,15 @@ def vote():
     if current_user.is_anonymous:
         flash("Please Login First")
         return redirect(url_for("login"))
-    voting_info = {  # Should be globalised somehow to prevent hard-coding - see my notes
-    "topic": "Favourite Season",
-    "options": ("Spring", "Summer", "Autumn", "Winter")}
     form = VoteForm()
-    form.vote_options.choices = voting_info["options"]
+    form.vote_options.choices = app.config["VOTING_INFO"]["options"]
     if form.validate_on_submit():
         vote_choice = form.vote_options.data  # To be put into paillier
         current_user.set_time()  # Adds timestamp
         db.session.commit()
         flash("Vote Successfully Cast! You Can Find It In The Logs")
         return redirect(url_for("logout"))
-    return render_template("vote.html", title="Vote", form=form, voting_info=voting_info)
+    return render_template("vote.html", title="Vote", form=form, voting_info=app.config["VOTING_INFO"])
 
 
 @app.route("/login", methods=["GET", "POST"])
