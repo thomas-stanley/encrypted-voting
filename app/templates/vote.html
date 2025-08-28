@@ -1,5 +1,25 @@
 {% extends "base.html" %}
 
 {% block content %}
-    <h1>Voting Goes Here.</h1>
+    {% if voting_info %}
+        <h1>Cast Your Vote</h1>
+        <form action="" method="post" novalidate>
+            {{ form.hidden_tag() }}
+            <p>
+                {{ form.vote_options.label }}<br>
+                {% for sub_option in form.vote_options %}
+                    <div>
+                        <p>
+                            {{ sub_option }} {{ sub_option.label }}
+                        </p>
+                    </div>
+                {% endfor %}
+            </p>
+            <p>
+                {{ form.submit() }}
+            </p>
+        </form>
+    {% else %}
+        <h1>There is no Current Vote</h1>
+    {% endif %}
 {% endblock %}

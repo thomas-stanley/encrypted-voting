@@ -8,9 +8,11 @@
             {{ form.token.label }}<br>
             {{ form.token(size=32) }}<br>
             {% for error in form.token.errors %}
-            <span style="color: red;">[{{ error }}]</span>
+                <span style="color: red;">[{{ error }}]</span>
             {% endfor %}
         </p>
-        <p>{{ form.submit() }}</p>
+        <p>
+            {{ form.submit() }}
+        </p>
     </form>
 {% endblock %}
