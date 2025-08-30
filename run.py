@@ -20,7 +20,7 @@ paillier_cryptosystem = Paillier()
 start_time = datetime.now()
 end_time = start_time + timedelta(minutes=duration)
 
-new_vote = VotingSession(topic=topic, 
+new_vote = VotingSession(topic=topic,  # May be worth moving this into the context manager, depending on whether I reference it at a later point
                         start_time=start_time, 
                         end_time=end_time, 
                         public_g=str(paillier_cryptosystem.g),  # These have to be strings as they are too big for sqlite INTEGER 
@@ -29,7 +29,7 @@ new_vote = VotingSession(topic=topic,
 
 with Session() as session:
     session.add(new_vote)
-    session.commit()
+    session.flush()
 
     for option in vote_options:
         new_option = VotingOption(option=option, voting_session_id=new_vote.id)
