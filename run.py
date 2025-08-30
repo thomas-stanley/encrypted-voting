@@ -6,6 +6,7 @@ import sqlalchemy.orm as so
 from app.models import VotingSession, VotingOption
 
 engine = sa.create_engine(Config.SQLALCHEMY_DATABASE_URI)
+Session = so.sessionmaker(engine)
 
 topic = input("Topic: ")
 
@@ -26,7 +27,7 @@ new_vote = VotingSession(topic=topic,
                         public_n=str(paillier_cryptosystem.n), 
                         public_theta=str(paillier_cryptosystem.theta))
 
-with so.Session(engine) as session:
+with Session() as session:
     session.add(new_vote)
     session.commit()
 
