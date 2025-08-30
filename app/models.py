@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Optional
 import sqlalchemy as sa
 import sqlalchemy.orm as so
@@ -31,9 +31,9 @@ class VotingSession(db.Model):
     topic: so.Mapped[str] = so.mapped_column(sa.String(256), index=True)
     start_time: so.Mapped[datetime] = so.mapped_column(sa.TIMESTAMP(), index=True)
     end_time: so.Mapped[datetime] = so.mapped_column(sa.TIMESTAMP(), index=True)
-    public_g: so.Mapped[int] = so.mapped_column(sa.Integer())  # Public key elements
-    public_n: so.Mapped[int] = so.mapped_column(sa.Integer())
-    public_theta: so.Mapped[int] = so.mapped_column(sa.Integer())
+    public_g: so.Mapped[int] = so.mapped_column(sa.String())  # Public key elements
+    public_n: so.Mapped[int] = so.mapped_column(sa.String())
+    public_theta: so.Mapped[int] = so.mapped_column(sa.String())
 
 class VoterChoice(db.Model):  # Under Voting Session
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
@@ -43,7 +43,7 @@ class VoterChoice(db.Model):  # Under Voting Session
 class VotingOption(db.Model):  # Under Voting Session
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
     option: so.Mapped[str] = so.mapped_column(sa.String(256), index=True)
-    aggregate_ciphertext: so.Mapped[Optional[int]] = so.mapped_column(sa.Integer())
+    aggregate_ciphertext: so.Mapped[Optional[int]] = so.mapped_column(sa.String())
     aggregate_plaintext: so.Mapped[Optional[int]] = so.mapped_column(sa.Integer())
     voting_session_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey(VotingSession.id), index=True)
     
@@ -51,7 +51,7 @@ class VotingOption(db.Model):  # Under Voting Session
 
 class VoterCiphertext(db.Model):  # Under Voter Choice and Voting Option
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
-    ciphertext: so.Mapped[int] = so.mapped_column(sa.Integer())
+    ciphertext: so.Mapped[int] = so.mapped_column(sa.String())
     voter_choice_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey(VoterChoice.id), index=True)
     voting_option_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey(VotingOption.id), index=True)
 
