@@ -50,8 +50,8 @@ class VotingOption(db.Model):  # Under Voting Session
     votes: so.WriteOnlyMapped["VoterCiphertext"] = so.relationship(back_populates="vote_option")
 
 class VoterCiphertext(db.Model):  # Under Voter Choice and Voting Option
-    id: so.mapped[int] = so.mapped_column(primary_key=True)
-    ciphertext: so.mapped[int] = so.mapped_column(sa.Integer())
+    id: so.Mapped[int] = so.mapped_column(primary_key=True)
+    ciphertext: so.Mapped[int] = so.mapped_column(sa.Integer())
     voter_choice_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey(VoterChoice.id), index=True)
     voting_option_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey(VotingOption.id), index=True)
 
