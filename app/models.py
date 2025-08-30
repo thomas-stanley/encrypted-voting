@@ -25,3 +25,19 @@ class VoterToken(UserMixin, db.Model):
 @login.user_loader
 def load_user(token_hash):
     return db.session.get(VoterToken, token_hash)
+
+class VotingSession(db.model):
+    id: so.mapped([int]) = so.mapped_column(primary_key=True)
+    topic: so.mapped([str]) = so.mapped_column(sa.String(256), index=True)
+    options: so.mapped()  # Voting Options
+    start_time: so.mapped()  # Timestamp of start time
+    end_time: so.mapped()  # End time
+    public_key: so.mapped([str]) = so.mapped_column(sa.string(2048))  # Paillier public key
+    aggregate_ciphertext: so.mapped(Optional[str]) = so.mapped_column(sa.string(2048))  # Can be empty, link this to ciphertext table
+    plaintext_result: so.mapped(Optional[str]) = so.mapped_column(sa.string(2048))  # Final result, empty initially, link this to plaintext table
+
+class VoterChoice(db.model):  # All under one votingsession
+    vote_ciphertext: so.mapped([str]) = so.mapped_column(sa.String(2048))  # Encrypted vote, primary key
+    receipt: so.mapped([str]) = so.mapped_column(sa.String(256))  # Salt seems unecessary here, this will just be sha-256 of the ciphertext
+
+
