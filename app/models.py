@@ -29,8 +29,8 @@ def load_user(token_hash):
 class VotingSession(db.Model):
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
     topic: so.Mapped[str] = so.mapped_column(sa.String(256), index=True)
-    start_time: so.Mapped[datetime] = so.mapped_column(sa.TIMESTAMP(), index=True, default=lambda: sa.func.now())
-    end_time: so.Mapped[datetime] = so.mapped_column(sa.TIMESTAMP(), index=True, default=lambda: sa.func.now() + timedelta(hours=1))
+    start_time: so.Mapped[datetime] = so.mapped_column(sa.TIMESTAMP(), index=True)
+    end_time: so.Mapped[datetime] = so.mapped_column(sa.TIMESTAMP(), index=True)
     public_g: so.Mapped[int] = so.mapped_column(sa.Integer())  # Public key elements
     public_n: so.Mapped[int] = so.mapped_column(sa.Integer())
     public_theta: so.Mapped[int] = so.mapped_column(sa.Integer())
