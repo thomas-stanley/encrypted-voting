@@ -1,15 +1,21 @@
 from urllib.parse import urlsplit
+from datetime import datetime
 from flask import render_template, flash, redirect, url_for, request
 from flask_login import current_user, login_user, logout_user, login_required
 import sqlalchemy as sa
 from app import app, db
 from app.forms import LoginForm, VoteForm
-from app.models import VoterToken
+from app.models import VoterToken, VotingSession
 
 @app.route("/")
 @app.route("/index")
 def index():
-    return render_template("index.html", title="Home", voting_info=app.config["VOTING_INFO"])
+    voting_info = ""
+    current_vote = db.session.scalar(
+        sa.select(VotingSession).where(datetime.now() < VotingSession.end_time))
+    if current_vote is not None:
+        voting_info = current_vote.topic
+    return render_template("index.html", title="Home", voting_info=voting_info)
 
 @app.route("/logs")
 def logs():
@@ -38,10 +44,16 @@ def vote():
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
+    voting_info = ""  # Should move this somewhere to stop repeating it.
+    current_vote = db.session.scalar(
+        sa.select(VotingSession).where(datetime.now() < VotingSession.end_time))
+    if current_vote is not None:
+        voting_info = current_vote.topic
+
     if current_user.is_authenticated:
         flash("Already Logged In")
         return redirect(url_for("vote"))
-    elif not app.config["VOTING_INFO"]:  # Don't do login if there is no vote on.
+    elif not voting_info:  # Don't do login if there is no vote on.
         flash("No Current Vote")
         return redirect(url_for("index"))
     form = LoginForm()
