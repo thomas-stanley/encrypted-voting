@@ -3,17 +3,15 @@ from paillier_backend.threshold_paillier import Paillier
 from config import Config
 import sqlalchemy as sa
 import sqlalchemy.orm as so
-from app.models import VotingSession
+from app.models import VotingSession, VotingOption
 
 engine = sa.create_engine(Config.SQLALCHEMY_DATABASE_URI)
 
 topic = input("Topic: ")
-"""
+
 num_options = int(input("How many voting options? "))
-options = []
-for i in range(num_options):
-    options.append(input("Option: "))
-"""
+vote_options = [input("Option: ") for i in range(num_options)]
+
 duration = int(input("Duration (minutes): "))
 
 paillier_cryptosystem = Paillier()
@@ -30,4 +28,9 @@ new_vote = VotingSession(topic=topic,
 
 with so.Session(engine) as session:
     session.add(new_vote)
+    session.commit()
+
+    for option in vote_options:
+        new_option = VotingOption(option=option, voting_session_id=new_vote.id)
+        session.add(new_option)
     session.commit()
