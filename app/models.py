@@ -20,7 +20,7 @@ class VoterToken(UserMixin, db.Model):
         return check_password_hash(self.token_hash, token)
     
     def set_time(self):
-        self.spent_at = sa.func.now()
+        self.spent_at = datetime.now()
 
 @login.user_loader
 def load_user(token_hash):
