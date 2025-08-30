@@ -7,7 +7,7 @@ from flask_login import UserMixin
 from app import db, login
 
 class VoterToken(UserMixin, db.Model):
-    token_hash: so.Mapped[str] = so.mapped_column(sa.String(256), primary_key=True)  # Unsure how long string should be yet
+    token_hash: so.Mapped[str] = so.mapped_column(sa.String(162), primary_key=True)  # Unsure how long string should be yet
     spent_at: so.Mapped[Optional[datetime]] = so.mapped_column(sa.TIMESTAMP(), index=True)  # DateTime works with or without brackets
 
     def __repr__(self):
