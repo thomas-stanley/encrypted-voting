@@ -47,7 +47,7 @@ class VotingOption(db.Model):  # Under Voting Session
     aggregate_plaintext: so.Mapped[Optional[int]] = so.mapped_column(sa.Integer())
     voting_session_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey(VotingSession.id), index=True)
     
-    votes = so.WriteOnlyMapped["VoterCiphertext"] = so.relationship(back_populates="vote_option")
+    votes: so.WriteOnlyMapped["VoterCiphertext"] = so.relationship(back_populates="vote_option")
 
 class VoterCiphertext(db.Model):  # Under Voter Choice and Voting Option
     id: so.mapped[int] = so.mapped_column(primary_key=True)
