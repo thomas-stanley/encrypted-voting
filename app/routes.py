@@ -1,20 +1,16 @@
 from urllib.parse import urlsplit
-from datetime import datetime
 from flask import render_template, flash, redirect, url_for, request
 from flask_login import current_user, login_user, logout_user, login_required
 import sqlalchemy as sa
 from app import app, db
 from app.forms import LoginForm, VoteForm
-from app.models import VoterToken, VotingSession
+from app.models import VoterToken
+from app.services import get_current_topic
 
 @app.route("/")
 @app.route("/index")
 def index():
-    voting_info = ""
-    current_vote = db.session.scalar(
-        sa.select(VotingSession).where(datetime.now() < VotingSession.end_time))
-    if current_vote is not None:
-        voting_info = current_vote.topic
+    voting_info = get_current_topic()
     return render_template("index.html", title="Home", voting_info=voting_info)
 
 @app.route("/logs")
@@ -44,11 +40,7 @@ def vote():
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
-    voting_info = ""  # Should move this somewhere to stop repeating it.
-    current_vote = db.session.scalar(
-        sa.select(VotingSession).where(datetime.now() < VotingSession.end_time))
-    if current_vote is not None:
-        voting_info = current_vote.topic
+    voting_info = get_current_topic()
 
     if current_user.is_authenticated:
         flash("Already Logged In")
