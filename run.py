@@ -27,11 +27,11 @@ if latest_active_session is None:
     end_time = start_time + timedelta(minutes=duration)
 
     new_vote = VotingSession(topic=topic,  # May be worth moving this into the context manager, depending on whether I reference it at a later point
-                            start_time=start_time, 
-                            end_time=end_time, 
-                            public_g=str(paillier_cryptosystem.g),  # These have to be strings as they are too big for sqlite INTEGER 
-                            public_n=str(paillier_cryptosystem.n), 
-                            public_theta=str(paillier_cryptosystem.theta))
+                             start_time=start_time, 
+                             end_time=end_time, 
+                             public_g=str(paillier_cryptosystem.g),  # These have to be strings as they are too big for sqlite INTEGER 
+                             public_n=str(paillier_cryptosystem.n), 
+                             public_theta=str(paillier_cryptosystem.theta))
 
     with Session() as session:
         session.add(new_vote)
