@@ -35,12 +35,13 @@ def vote():
     if form.validate_on_submit():
         current_user.set_time()  # Adds timestamp
         db.session.commit()
+        logout_user()
 
-        vote_choice = form.vote_options.data  # To be put into paillier
+        vote_choice = form.vote_options.data
         add_voter_ciphertexts(vote_choice)
 
         flash("Vote Successfully Cast! You Can Find It In The Logs")
-        return redirect(url_for("logout"))
+        return redirect(url_for("index"))
     return render_template("vote.html", title="Vote", form=form, vote_active=g.active_session)
 
 
