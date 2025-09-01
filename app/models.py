@@ -1,4 +1,5 @@
 from datetime import datetime
+from hashlib import sha256
 from typing import Optional
 import sqlalchemy as sa
 import sqlalchemy.orm as so
@@ -37,8 +38,14 @@ class VotingSession(db.Model):
 
 class VoterChoice(db.Model):  # Under Voting Session
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
-    receipt: so.Mapped[Optional[str]] = so.mapped_column(sa.String(256))  # Salt seems unecessary here, this will just be sha-256 of the ciphertext
+    receipt: so.Mapped[Optional[str]] = so.mapped_column(sa.String(256))
     voting_session_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey(VotingSession.id), index=True)
+
+    def generate_receipt(self):
+        voter_ciphertexts = db.session.scalars(
+            sa.select(VoterCiphertext).where(VoterCiphertext.voter_choice_id == self.id))
+        to_hash = "".join(ciphertext for ciphertext in voter_ciphertexts)
+        self.receipt = sha256(to_hash)
 
 class VotingOption(db.Model):  # Under Voting Session
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
@@ -46,14 +53,10 @@ class VotingOption(db.Model):  # Under Voting Session
     aggregate_ciphertext: so.Mapped[Optional[str]] = so.mapped_column(sa.String())
     aggregate_plaintext: so.Mapped[Optional[str]] = so.mapped_column(sa.Integer())
     voting_session_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey(VotingSession.id), index=True)
-    
-    votes: so.WriteOnlyMapped["VoterCiphertext"] = so.relationship(back_populates="vote_option")
 
 class VoterCiphertext(db.Model):  # Under Voter Choice and Voting Option
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
     ciphertext: so.Mapped[str] = so.mapped_column(sa.String())
     voter_choice_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey(VoterChoice.id), index=True)
     voting_option_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey(VotingOption.id), index=True)
-
-    vote_option: so.Mapped[VotingOption] = so.relationship(back_populates="votes")
 
