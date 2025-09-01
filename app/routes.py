@@ -1,11 +1,11 @@
 from urllib.parse import urlsplit
-from flask import render_template, flash, redirect, url_for, request
+from flask import render_template, flash, redirect, url_for, request, g
 from flask_login import current_user, login_user, logout_user, login_required
 import sqlalchemy as sa
 from app import app, db
 from app.forms import LoginForm, VoteForm
 from app.models import VoterToken
-from app.services import get_current_topic
+from app.services import get_current_topic, get_voting_options, add_voter_ciphertexts
 
 @app.route("/")
 @app.route("/index")
@@ -27,25 +27,30 @@ def vote():
     if current_user.is_anonymous:
         flash("Please Login First")
         return redirect(url_for("login"))
+    elif not g.active_session:
+        flash("No Current Vote")
+        return redirect(url_for("logout"))
     form = VoteForm()
-    form.vote_options.choices = app.config["VOTING_INFO"]["options"]
+    form.vote_options.choices = [row.option for row in get_voting_options()]
     if form.validate_on_submit():
-        vote_choice = form.vote_options.data  # To be put into paillier
         current_user.set_time()  # Adds timestamp
         db.session.commit()
+
+        vote_choice = form.vote_options.data  # To be put into paillier
+        add_voter_ciphertexts(vote_choice)
+
         flash("Vote Successfully Cast! You Can Find It In The Logs")
         return redirect(url_for("logout"))
-    return render_template("vote.html", title="Vote", form=form, voting_info=app.config["VOTING_INFO"])
+    return render_template("vote.html", title="Vote", form=form, vote_active=g.active_session)
 
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
-    voting_info = get_current_topic()
 
     if current_user.is_authenticated:
         flash("Already Logged In")
         return redirect(url_for("vote"))
-    elif not voting_info:  # Don't do login if there is no vote on.
+    elif not g.active_session:  # Don't do login if there is no vote on.
         flash("No Current Vote")
         return redirect(url_for("index"))
     form = LoginForm()
