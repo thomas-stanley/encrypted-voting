@@ -5,6 +5,8 @@ import sqlalchemy as sa
 import sqlalchemy.orm as so
 from app.models import VotingSession, VotingOption
 
+# Should add check that there isn't already a vote ongoing as I don't want multiple at once (or do I?)
+
 engine = sa.create_engine(Config.SQLALCHEMY_DATABASE_URI)
 Session = so.sessionmaker(engine)
 
