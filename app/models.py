@@ -54,6 +54,15 @@ class VotingOption(db.Model):  # Under Voting Session
     aggregate_plaintext: so.Mapped[Optional[str]] = so.mapped_column(sa.Integer())
     voting_session_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey(VotingSession.id), index=True)
 
+    def product_ciphertexts(self):
+        option_ciphertexts = db.session.scalars(
+            sa.select(VoterCiphertext.ciphertext).where(VoterCiphertext.voting_option_id == self.id))
+        ciphertext_product = 1
+        for cipher in option_ciphertexts:
+            ciphertext_product *= int(cipher)
+        self.aggregate_ciphertext = str(ciphertext_product)
+
+
 class VoterCiphertext(db.Model):  # Under Voter Choice and Voting Option
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
     ciphertext: so.Mapped[str] = so.mapped_column(sa.String())
