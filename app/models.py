@@ -43,9 +43,9 @@ class VoterChoice(db.Model):  # Under Voting Session
 
     def generate_receipt(self):
         voter_ciphertexts = db.session.scalars(
-            sa.select(VoterCiphertext).where(VoterCiphertext.voter_choice_id == self.id))
-        to_hash = "".join(ciphertext for ciphertext in voter_ciphertexts)
-        self.receipt = sha256(to_hash)
+            sa.select(VoterCiphertext.ciphertext).where(VoterCiphertext.voter_choice_id == self.id))
+        to_hash = "".join(encrypted_vote for encrypted_vote in voter_ciphertexts)
+        self.receipt = sha256(to_hash.encode()).hexdigest()                
 
 class VotingOption(db.Model):  # Under Voting Session
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
