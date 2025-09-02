@@ -1,7 +1,7 @@
 from Crypto.Random import random
 import math
 import multiprocessing
-from keygen import generate_keys
+from paillier_backend.keygen import generate_keys
 
 class Paillier:
     

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block content %}
-    {% if voting_info %}
+    {% if vote_active %}
         <h1>Cast Your Vote</h1>
         <form action="" method="post" novalidate>
             {{ form.hidden_tag() }}
