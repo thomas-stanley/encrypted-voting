@@ -44,4 +44,8 @@ def add_voter_ciphertexts(vote_choice):
                                             voter_choice_id=vote_cast.id,
                                             voting_option_id=vote_option.id)
         db.session.add(option_ciphertext)
+    db.session.flush()
+
+    vote_cast.generate_receipt()
+    
     db.session.commit()
