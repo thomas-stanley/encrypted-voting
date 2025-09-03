@@ -1,5 +1,5 @@
 from Crypto.Random import random
-from paillier_backend.utilities import generate_prime
+from app.paillier.utilities import generate_prime
 
 def generate_keys(parties):  # This seems to work and is much faster.
     primes_to_check = find_primes_to_n(parties)

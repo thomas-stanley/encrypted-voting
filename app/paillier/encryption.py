@@ -1,7 +1,5 @@
 from random import randint
 from flask import g
-import sqlalchemy as sa
-from app import db
 
 def encrypt(M):  # M should be integer
     voting_session = g.active_session

@@ -3,9 +3,9 @@ from flask import render_template, flash, redirect, url_for, request, g
 from flask_login import current_user, login_user, logout_user, login_required
 import sqlalchemy as sa
 from app import app, db
-from app.forms import LoginForm, VoteForm
+from app.forms import LoginForm, VoteForm, CreateVoteForm
 from app.models import VoterToken
-from app.services import get_current_topic, get_voting_options, add_voter_ciphertexts
+from app.services import get_current_topic, get_voting_options, add_voter_ciphertexts, start_vote
 
 @app.route("/")
 @app.route("/index")
@@ -20,6 +20,18 @@ def logs():
 @app.route("/results")
 def results():
     return render_template("results.html", title="Results")
+
+@app.route("/create_vote", methods=["GET", "POST"])
+def create_vote():
+    if g.active_session:
+        flash("Active Vote Already")
+        return redirect(url_for("index"))
+    form = CreateVoteForm()
+    if form.validate_on_submit():
+        options_data = form.options.data.split(",")
+        start_vote(form.topic.data, options_data, form.duration.data)
+        return redirect(url_for("index"))
+    return render_template("create_vote.html", title="Create Vote", form=form)
 
 @app.route("/vote", methods=["GET", "POST"])
 @login_required
