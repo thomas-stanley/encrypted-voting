@@ -51,7 +51,7 @@ class VotingOption(db.Model):  # Under Voting Session
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
     option: so.Mapped[str] = so.mapped_column(sa.String(256), index=True)
     aggregate_ciphertext: so.Mapped[Optional[str]] = so.mapped_column(sa.String())
-    aggregate_plaintext: so.Mapped[Optional[str]] = so.mapped_column(sa.Integer())
+    aggregate_plaintext: so.Mapped[Optional[int]] = so.mapped_column(sa.Integer())
     voting_session_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey(VotingSession.id), index=True)
 
     def product_ciphertexts(self):
