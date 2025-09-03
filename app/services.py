@@ -1,9 +1,12 @@
-from datetime import datetime
+import schedule
+from datetime import datetime, timedelta
+from time import sleep
 from flask import g
 import sqlalchemy as sa
 from app import app, db
 from app.models import VotingSession, VotingOption, VoterChoice, VoterCiphertext
-from app.encryption import encrypt
+from app.paillier.threshold_paillier import Paillier
+from app.paillier.encryption import encrypt
 
 @app.before_request
 def get_current_session():
@@ -28,7 +31,44 @@ def get_voting_options():
     voting_session = g.active_session
     voting_options = db.session.scalars(
         sa.select(VotingOption).where(VotingOption.voting_session_id == voting_session.id))
-    return voting_options    
+    return voting_options 
+
+def start_vote(topic: str, vote_options: list, duration: int):
+    paillier_cryptosystem = Paillier()
+    start_time = datetime.now()
+    end_time = start_time + timedelta(minutes=duration)
+
+    new_vote = VotingSession(topic=topic,
+                            start_time=start_time,
+                            end_time=end_time,
+                            public_g=str(paillier_cryptosystem.g),  # Have to be strings as they are too big for SQLite INTEGER
+                            public_n=str(paillier_cryptosystem.n),
+                            public_theta=str(paillier_cryptosystem.theta))
+    db.session.add(new_vote)
+    db.session.flush()
+
+    for option in vote_options:
+        new_option = VotingOption(option=option, voting_session_id=new_vote.id)
+        db.session.add(new_option)
+    db.session.commit()
+
+    # Wait for end of vote
+    schedule.every(duration).minutes.do(end_routine, new_vote, paillier_cryptosystem)
+    while True:
+        schedule.run_pending()
+        sleep(1)
+
+def end_routine(voting_session, paillier_cryptosystem):
+    print(f"end routine running at {datetime.now()}")
+    voting_options = db.session.scalars(
+        sa.select(VotingOption).where(VotingOption.voting_session_id == voting_session.id))
+    for option in voting_options:
+        option.product_ciphertexts()
+        db.session.flush()
+        option.aggregate_plaintext = paillier_cryptosystem.decrypt_ciphertext(int(option.aggregate_ciphertext))
+    db.session.commit()
+
+    return schedule.CancelJob
 
 def add_voter_ciphertexts(vote_choice):
     vote_cast = VoterChoice(voting_session_id=g.active_session.id)  # Creates Voter Choice row
