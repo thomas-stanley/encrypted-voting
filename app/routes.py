@@ -15,7 +15,13 @@ def index():
 
 @app.route("/logs")
 def logs():
-    return render_template("logs.html", title="Logs")
+    active_vote = False
+    cast_votes = None
+    if g.active_session:
+        active_vote = True
+        cast_votes = db.session.scalars(
+            sa.select(Votertoken).where(VoterToken.spent_at.is_not(None)).order_by(VoterToken.spent_at))
+    return render_template("logs.html", title="Logs", votes=cast_votes, active_vote=active_vote)
 
 @app.route("/results")
 def results():
