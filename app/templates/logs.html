@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
-{% block content %}
-    <h1>Voting Logs Go Here.</h1>
+{% block content %} <!-- Should add pagination in the future-->
+    {% for entry in log_tuple %}
+        {{ entry }}<br>
+    {% endfor %}
 {% endblock %}

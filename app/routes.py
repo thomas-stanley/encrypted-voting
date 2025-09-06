@@ -6,6 +6,7 @@ from app import app, db
 from app.forms import LoginForm, VoteForm, CreateVoteForm
 from app.models import VoterToken
 from app.services import get_current_topic, get_voting_options, add_voter_ciphertexts, start_vote
+from app.audit_log import AuditLog
 
 @app.route("/")
 @app.route("/index")
@@ -15,7 +16,13 @@ def index():
 
 @app.route("/logs")
 def logs():
-    return render_template("logs.html", title="Logs")
+    active_vote = False
+    cast_votes = None
+    if g.active_session:
+        active_vote = True
+        cast_votes = db.session.scalars(
+            sa.select(VoterToken).where(VoterToken.spent_at.is_not(None)).order_by(VoterToken.spent_at))
+    return render_template("logs.html", title="Logs", log_tuple=AuditLog.get_logs())
 
 @app.route("/results")
 def results():
@@ -47,6 +54,7 @@ def vote():
     if form.validate_on_submit():
         current_user.set_time()  # Adds timestamp
         db.session.commit()
+        AuditLog.add_entry(current_user.token_hash, current_user.spent_at)
         logout_user()
 
         vote_choice = form.vote_options.data
