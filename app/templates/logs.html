@@ -1,17 +1,7 @@
 {% extends "base.html" %}
 
-{% block content %}
-    {% if active_vote %}
-        {% if votes %}
-            {% for vote_info in votes %}
-                <p>
-                    {{ vote_info.spent_at }} -> {{ vote_info.token_hash }} <!-- Should be hash chain-->
-                </p>
-            {% endfor %}
-        {% else %}
-            <h1>No Votes Cast Yet</h1>
-        {% endif %}
-    {% else %}
-        <h1>No Active Vote</h1>  <!-- Should show previous results' logs with pagination-->
-    {% endif %}
+{% block content %} <!-- Should add pagination in the future-->
+    {% for entry in log_tuple %}
+        {{ entry }}<br>
+    {% endfor %}
 {% endblock %}
