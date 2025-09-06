@@ -6,14 +6,14 @@ class AuditLog:
     def __init__(self):
         self.FILE_PATH = "./logs.jsonl"
 
-    def add_entry(self, token_hash):
+    def add_entry(self, token_hash, timestamp):
         with open(self.FILE_PATH, "r") as file:
             most_recent = file.read().splitlines()[-1]  # Will need improving if the file ever gets very big
             last_entry_dict = json.loads(most_recent)
             new_entry = {
                 "index": last_entry_dict["index"] + 1,
                 "event": "VOTE_CAST",
-                "timestamp": datetime.now().strftime("%Y/%m/%d, %H:%M:%S"),
+                "timestamp": timestamp.strftime("%Y/%m/%d, %H:%M:%S"),
                 "token_hash": token_hash,
                 "previous_hash": last_entry_dict["entry_hash"]
             }
