@@ -6,7 +6,7 @@ from app import app, db
 from app.forms import LoginForm, VoteForm, CreateVoteForm
 from app.models import VoterToken
 from app.services import get_current_topic, get_voting_options, add_voter_ciphertexts, start_vote
-from app.audit_log import AuditLog
+from app.audit_log import add_entry
 
 @app.route("/")
 @app.route("/index")
@@ -54,7 +54,7 @@ def vote():
     if form.validate_on_submit():
         current_user.set_time()  # Adds timestamp
         db.session.commit()
-        AuditLog.add_entry(current_user.token_hash, current_user.spent_at)
+        add_entry(current_user.token_hash, current_user.spent_at)
         logout_user()
 
         vote_choice = form.vote_options.data
