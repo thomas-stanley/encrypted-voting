@@ -48,3 +48,12 @@ class MerkleTree:
                 proof.append((side, sibling.value_hash))
             node = parent
         return proof
+
+    @staticmethod
+    def verify_proof(leaf_hash, proof, root_hash):
+        current = leaf_hash
+        for side, sibling_hash in proof:
+            combined = (sibling_hash + current) if side == "L" else (current + sibling_hash)
+            current = sha256(combined.encode()).hexdigest()
+        return current == root_hash
+            
