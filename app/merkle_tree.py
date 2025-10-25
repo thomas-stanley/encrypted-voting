@@ -1,3 +1,4 @@
+import json
 from hashlib import sha256
 
 class MerkleNode:  # Potentially split this into leaves and other nodes
@@ -7,16 +8,16 @@ class MerkleNode:  # Potentially split this into leaves and other nodes
         self.leaf_index = leaf_index
         self.parent = None
 
-    if value_hash is not None:
-        self.value_hash = value_hash  # Should be prehashed
-    else:
-        combined = (left.value_hash + right.value_hash) if right else (left.value_hash + left.value_hash)
-        self.value_hash = sha256(combined.encode()).hexdigest()
-    
-    if self.left:
-        self.left.parent = self
-    if self.right:
-        self.right.parent = self
+        if value_hash is not None:
+            self.value_hash = value_hash  # Should be prehashed
+        else:
+            combined = (left.value_hash + right.value_hash) if right else (left.value_hash + left.value_hash)
+            self.value_hash = sha256(combined.encode()).hexdigest()
+        
+        if self.left:
+            self.left.parent = self
+        if self.right:
+            self.right.parent = self
 
 class MerkleTree:
     def __init__(self, leaves):
@@ -56,4 +57,19 @@ class MerkleTree:
             combined = (sibling_hash + current) if side == "L" else (current + sibling_hash)
             current = sha256(combined.encode()).hexdigest()
         return current == root_hash
-            
+
+
+class MerkleLog:
+    FILE_PATH = "./results.jsonl"
+
+    @classmethod
+    def add_root(cls, root_hash):
+        to_write = json.dumps(root_hash)
+        with open(cls.FILE_PATH, "a") as file:
+            file.write(f"\n{to_write}")
+    
+    @classmethod
+    def get_roots(cls):
+        with open(cls.FILE_PATH, "r") as file:
+            data = tuple(json.loads(line) for line in file)
+            return data
