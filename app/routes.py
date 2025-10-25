@@ -5,13 +5,14 @@ import sqlalchemy as sa
 from app import app, db
 from app.forms import LoginForm, VoteForm, CreateVoteForm
 from app.models import VoterToken
-from app.services import get_current_topic, get_voting_options, add_voter_ciphertexts, start_vote
+from app.services import get_current_info, get_voting_options, add_voter_ciphertexts, start_vote
 from app.audit_log import AuditLog
+from app.merkle_tree import MerkleLog
 
 @app.route("/")
 @app.route("/index")
 def index():
-    voting_info = get_current_topic()
+    voting_info = get_current_info()
     return render_template("index.html", title="Home", voting_info=voting_info)
 
 @app.route("/logs")
@@ -26,7 +27,8 @@ def logs():
 
 @app.route("/results")
 def results():
-    return render_template("results.html", title="Results")
+    voting_info = get_current_info()
+    return render_template("results.html", title="Results", voting_info=voting_info, results_tuple=MerkleLog.get_roots())
 
 @app.route("/create_vote", methods=["GET", "POST"])
 def create_vote():

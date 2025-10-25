@@ -1,12 +1,15 @@
 import schedule
+from humanize import naturaldelta
 from datetime import datetime, timedelta
 from time import sleep
+from Crypto.Random import random
 from flask import g
 import sqlalchemy as sa
 from app import app, db
 from app.models import VotingSession, VotingOption, VoterChoice, VoterCiphertext
 from app.paillier.threshold_paillier import Paillier
 from app.paillier.encryption import encrypt
+from app.merkle_tree import MerkleTree, MerkleLog
 
 @app.before_request
 def get_current_session():
@@ -21,10 +24,14 @@ def get_current_session():
         if datetime.now() > g.active_session.end_time:
             g.active_session = None
 
-def get_current_topic():
+def get_current_info():
     current_vote = g.active_session
     if current_vote is not None:
-        return current_vote.topic
+        info = {
+            "topic": current_vote.topic,
+            "time_remaining": naturaldelta(current_vote.end_time - datetime.now()),
+        }
+        return info
     return None
 
 def get_voting_options():
@@ -60,6 +67,14 @@ def start_vote(topic: str, vote_options: list, duration: int):
 
 def end_routine(voting_session, paillier_cryptosystem):
     print(f"end routine running at {datetime.now()}")
+
+    voting_receipts = db.session.scalars(
+        sa.select(VoterChoice.receipt).where(VoterChoice.voting_session_id == voting_session.id)).all()
+    random.shuffle(voting_receipts)  # Shuffle to break link from timestamps in audit log
+    merkle_tree = MerkleTree(voting_receipts)
+    MerkleLog.add_root(merkle_tree.get_root())
+
+
     voting_options = db.session.scalars(
         sa.select(VotingOption).where(VotingOption.voting_session_id == voting_session.id))
     for option in voting_options:
