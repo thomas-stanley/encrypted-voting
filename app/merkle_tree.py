@@ -1,55 +1,59 @@
 from hashlib import sha256
 
+class MerkleNode:  # Potentially split this into leaves and other nodes
+    def __init__(self, left=None, right=None, value_hash=None, leaf_index=None):
+        self.left = left
+        self.right = right
+        self.leaf_index = leaf_index
+        self.parent = None
+
+    if value_hash is not None:
+        self.value_hash = value_hash  # Should be prehashed
+    else:
+        combined = (left.value_hash + right.value_hash) if right else (left.value_hash + left.value_hash)
+        self.value_hash = sha256(combined.encode()).hexdigest()
+    
+    if self.left:
+        self.left.parent = self
+    if self.right:
+        self.right.parent = self
 
 class MerkleTree:
-    def __init__(self):
-        self.__leaves = []
-        self.__intermediate_nodes = []
-        self.__root = ""
-        self.__odd_leaves = False
-
-    def add_leaf(self, leaf_hash):
-        self.__leaves.append(leaf_hash)
-        self.__odd_leaves = not self.__odd_leaves
-        if self.__odd_leaves:
-            self.__leaves.append(self.__leaves[-1])
-        elif not self.__odd_leaves:
-            self.__leaves.pop(-2)  # Remove the duplicate which is now the penultimate item
-        else:
-            raise ValueError("Odd leaves variable in an impossible state")
-        self.regenerate_nodes(self.__leaves)
-
-    def regenerate_nodes(self, level):  # Length of level should never be less than 2
+    def __init__(self, leaves):
+        self.leaves = [MerkleNode(value_hash=v, leaf_index=v_index) for v_index, v in enumerate(leaves)]
+        self.root = self._build_tree(self.leaves)
+    
+    def _build_tree(self, nodes):
+        if len(nodes) == 1:  # Base case when at the root
+            return nodes[0]
         next_level = []
-        for node_index in range(0, len(level) - 1, 2):  # Fetch each pair of nodes
-            hash_of_children = sha256((level[node_index] + level[node_index + 1]).encode()).hexdigest()
-            next_level.append(hash_of_children)
-        if len(next_level) > 1:
-            self.__intermediate_nodes.append(next_level)
-            self.regenerate_nodes(next_level)
-        elif len(next_level) == 1:
-            self.__root = next_level[0]
-        else:
-            raise ValueError("An invalid length level of the tree was created.")
-    
-    def get_leaves(self):
-        return self.__leaves
-    
-    def get_nodes(self):
-        return self.__intermediate_nodes
+        for node_index in range(0, len(nodes), 2):
+            left = nodes[node_index]
+            right = nodes[node_index + 1] if node_index + 1 < len(nodes) else None  # No value for right if it's odd end of level
+            parent = MerkleNode(left, right)
+            next_level.append(parent)
+        return self._build_tree(next_level)
     
     def get_root(self):
-        return self.__root
+        return self.root.value_hash
+    
+    def get_proof(self, index):
+        proof = []
+        node = self.leaves[index]
+        while node.parent:
+            parent = node.parent
+            sibling = parent.right if parent.left == node else parent.left
+            side = "L" if parent.right == node else "R"
+            if sibling:
+                proof.append((side, sibling.value_hash))
+            node = parent
+        return proof
 
-def main():
-    test = MerkleTree()
-    test.add_leaf("a")
-    print(test.get_leaves())
-    print(test.get_nodes())
-    print(test.get_root())
-    test.add_leaf("b")
-    print(test.get_leaves())
-    print(test.get_nodes())
-    print(test.get_root())
-if __name__ == "__main__":
-    main()
+    @staticmethod
+    def verify_proof(leaf_hash, proof, root_hash):
+        current = leaf_hash
+        for side, sibling_hash in proof:
+            combined = (sibling_hash + current) if side == "L" else (current + sibling_hash)
+            current = sha256(combined.encode()).hexdigest()
+        return current == root_hash
+            
