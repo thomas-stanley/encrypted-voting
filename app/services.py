@@ -1,4 +1,5 @@
 import schedule
+from humanize import naturaldelta
 from datetime import datetime, timedelta
 from time import sleep
 from flask import g
@@ -21,10 +22,14 @@ def get_current_session():
         if datetime.now() > g.active_session.end_time:
             g.active_session = None
 
-def get_current_topic():
+def get_current_info():
     current_vote = g.active_session
     if current_vote is not None:
-        return current_vote.topic
+        info = {
+            "topic": current_vote.topic,
+            "time_remaining": naturaldelta(current_vote.end_time - datetime.now()),
+        }
+        return info
     return None
 
 def get_voting_options():
