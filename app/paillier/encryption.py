@@ -1,4 +1,4 @@
-from random import randint
+from Crypto.Random import random
 from flask import g
 
 def encrypt(M):  # M should be integer
@@ -10,6 +10,6 @@ def encrypt(M):  # M should be integer
     n, g_maths = int(n), int(g_maths)
     n_squared = n ** 2
 
-    x = randint(1, n - 1)
+    x = random.randint(1, n - 1)
     ciphertext = (pow(g_maths, M, n_squared) * pow(x, n, n_squared)) % n_squared
     return ciphertext

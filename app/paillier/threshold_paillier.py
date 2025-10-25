@@ -1,5 +1,5 @@
 from Crypto.Random import random
-import math
+from math import factorial
 import multiprocessing
 from app.paillier.keygen import generate_keys
 
@@ -8,7 +8,7 @@ class Paillier:
     def __init__(self):
         self.SHARES = 8  # > 3
         self.RECONSTRUCTION_SUBSET = 4  # >= shares / 2
-        self.delta = math.factorial(self.SHARES)
+        self.delta = factorial(self.SHARES)
 
         self.secret_key, self.public_key, self.field = generate_keys(self.SHARES)
         self.g, self.n, self.theta = self.public_key
