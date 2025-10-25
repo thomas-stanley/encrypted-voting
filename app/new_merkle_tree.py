@@ -1,11 +1,12 @@
 from hashlib import sha256
 
 class MerkleNode:
-    def __init__(self, left=None, right=None, value_hash=None):
+    def __init__(self, left=None, right=None, value_hash=None, leaf_index=None):
         self.left = left
         self.right = right
+        self.leaf_index = leaf_index
         self.parent = None
-    
+
     if value_hash is not None:
         self.value_hash = value_hash  # Should be prehashed
     else:
@@ -16,3 +17,34 @@ class MerkleNode:
         self.left.parent = self
     if self.right:
         self.right.parent = self
+
+class MerkleTree:
+    def __init__(self, leaves):
+        self.leaves = [MerkleNode(value_hash=v, leaf_index=v_index) for v_index, v in enumerate(leaves)]
+        self.root = self._build_tree(self.leaves)
+    
+    def _build_tree(self, nodes):
+        if len(nodes) == 1:  # Base case when at the root
+            return nodes[0]
+        next_level = []
+        for node_index in range(0, len(nodes), 2):
+            left = nodes[node_index]
+            right = nodes[node_index + 1] if node_index + 1 < len(nodes) else None  # No value for right if it's odd end of level
+            parent = MerkleNode(left, right)
+            next_level.append(parent)
+        return self._build_tree(next_level)
+    
+    def get_root(self):
+        return self.root.value_hash
+    
+    def get_proof(self, index):
+        proof = []
+        node = self.leaves[index]
+        while node.parent:
+            parent = node.parent
+            sibling = parent.right if parent.left == node else parent.left
+            side = "L" if parent.right == node else "R"
+            if sibling:
+                proof.append((side, sibling.value_hash))
+            node = parent
+        return proof
