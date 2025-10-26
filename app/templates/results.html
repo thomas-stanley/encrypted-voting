@@ -5,7 +5,6 @@
         <h1>Voting Results and Merkle Root Will Appear Here Once the Current Vote Finishes.</h1>
         <h2>This Vote ends in {{ voting_info.time_remaining }}</h2>
     {% endif %}
-    <h1>Past Results:</h1>
         {% for entry in results_tuple %}
             {{ entry }}<br>
         {% endfor %}
