@@ -6,3 +6,4 @@ TODO:
 * write unit tests
 * link decryption shares in the db so they can be published - publish them all with the results
 * add a verification when you cast a vote to ensure that it is your choice (a small popup)
+* fix startup.sh file so it works properly on bash
