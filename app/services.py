@@ -37,9 +37,8 @@ def get_current_info():
     return None
 
 def get_voting_options():
-    voting_session = g.active_session
     voting_options = db.session.scalars(
-        sa.select(VotingOption).where(VotingOption.voting_session_id == voting_session.id))
+        sa.select(VotingOption).where(VotingOption.voting_session_id == g.active_session.id))
     return voting_options 
 
 def start_vote(topic: str, vote_options: list, duration: int):
