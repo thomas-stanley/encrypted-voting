@@ -69,7 +69,6 @@ def vote():
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
-
     if current_user.is_authenticated:
         flash("Already Logged In")
         return redirect(url_for("vote"))
@@ -79,7 +78,7 @@ def login():
     form = LoginForm()
     if form.validate_on_submit():
         users = db.session.scalars(
-            sa.select(VoterToken).where(VoterToken.spent_at.is_(None)))
+            sa.select(VoterToken).where(VoterToken.spent_at.is_(None) & VoterToken.voting_session_id == g.active_session.id))
         if users is not None:
             for u in users:
                 if u.check_token(form.token.data):
