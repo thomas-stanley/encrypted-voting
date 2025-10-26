@@ -10,6 +10,7 @@ from app.models import VotingSession, VotingOption, VoterChoice, VoterCiphertext
 from app.paillier.threshold_paillier import Paillier
 from app.paillier.encryption import encrypt
 from app.merkle_tree import MerkleTree, MerkleLog
+from app.audit_log import AuditLog
 
 @app.before_request
 def get_current_session():
@@ -44,7 +45,7 @@ def start_vote(topic: str, vote_options: list, duration: int):
     paillier_cryptosystem = Paillier()
     start_time = datetime.now()
     end_time = start_time + timedelta(minutes=duration)
-
+    AuditLog.new_entry(start_time, "NEW_VOTE")
     new_vote = VotingSession(topic=topic,
                             start_time=start_time,
                             end_time=end_time,
