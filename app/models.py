@@ -7,9 +7,20 @@ from werkzeug.security import check_password_hash
 from flask_login import UserMixin
 from app import db, login
 
-class VoterToken(UserMixin, db.Model):
+
+class VotingSession(db.Model):
+    id: so.Mapped[int] = so.mapped_column(primary_key=True)
+    topic: so.Mapped[str] = so.mapped_column(sa.String(256), index=True)
+    start_time: so.Mapped[datetime] = so.mapped_column(sa.TIMESTAMP(), index=True)
+    end_time: so.Mapped[datetime] = so.mapped_column(sa.TIMESTAMP(), index=True)
+    public_g: so.Mapped[str] = so.mapped_column(sa.String())  # Public key elements
+    public_n: so.Mapped[str] = so.mapped_column(sa.String())
+    public_theta: so.Mapped[str] = so.mapped_column(sa.String())
+
+class VoterToken(UserMixin, db.Model):  # Under Voting Session
     token_hash: so.Mapped[str] = so.mapped_column(sa.String(162), primary_key=True)  # Unsure how long string should be yet
     spent_at: so.Mapped[Optional[datetime]] = so.mapped_column(sa.TIMESTAMP(), index=True)  # DateTime works with or without brackets
+    voting_session_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey(VotingSession.id), index=True)
 
     def __repr__(self):
         return f"<Token Hash: {self.token_hash}>"
@@ -26,15 +37,6 @@ class VoterToken(UserMixin, db.Model):
 @login.user_loader
 def load_user(token_hash):
     return db.session.get(VoterToken, token_hash)
-
-class VotingSession(db.Model):
-    id: so.Mapped[int] = so.mapped_column(primary_key=True)
-    topic: so.Mapped[str] = so.mapped_column(sa.String(256), index=True)
-    start_time: so.Mapped[datetime] = so.mapped_column(sa.TIMESTAMP(), index=True)
-    end_time: so.Mapped[datetime] = so.mapped_column(sa.TIMESTAMP(), index=True)
-    public_g: so.Mapped[str] = so.mapped_column(sa.String())  # Public key elements
-    public_n: so.Mapped[str] = so.mapped_column(sa.String())
-    public_theta: so.Mapped[str] = so.mapped_column(sa.String())
 
 class VoterChoice(db.Model):  # Under Voting Session
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
