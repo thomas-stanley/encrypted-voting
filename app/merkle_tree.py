@@ -63,12 +63,6 @@ class MerkleLog:
     FILE_PATH = "./results.jsonl"
 
     @classmethod
-    def add_root(cls, root_hash):
-        to_write = json.dumps(root_hash)
-        with open(cls.FILE_PATH, "a") as file:
-            file.write(f"\n{to_write}")
-    
-    @classmethod
     def get_roots(cls):
         with open(cls.FILE_PATH, "r") as file:
             data = tuple(json.loads(line) for line in file)
