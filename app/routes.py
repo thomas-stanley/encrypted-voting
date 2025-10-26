@@ -17,12 +17,6 @@ def index():
 
 @app.route("/logs")
 def logs():
-    active_vote = False
-    cast_votes = None
-    if g.active_session:
-        active_vote = True
-        cast_votes = db.session.scalars(
-            sa.select(VoterToken).where(VoterToken.spent_at.is_not(None)).order_by(VoterToken.spent_at))
     return render_template("logs.html", title="Logs", log_tuple=AuditLog.get_logs())
 
 @app.route("/results")
