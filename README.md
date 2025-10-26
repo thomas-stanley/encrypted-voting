@@ -1,0 +1,8 @@
+TODO:
+
+* ~~link voter token to the specific voting session~~
+* fix the infinite loop in the schedule for the end routine
+* give users their receipt after voting and setup the merkle proof
+* write unit tests
+* link decryption shares in the db so they can be published - publish them all with the results
+* add a verification when you cast a vote to ensure that it is your choice (a small popup)
