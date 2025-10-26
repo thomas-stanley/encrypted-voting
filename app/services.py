@@ -1,4 +1,5 @@
 import schedule
+import json
 from humanize import naturaldelta
 from datetime import datetime, timedelta
 from time import sleep
@@ -73,18 +74,32 @@ def end_routine(voting_session, paillier_cryptosystem):
         sa.select(VoterChoice.receipt).where(VoterChoice.voting_session_id == voting_session.id)).all()
     random.shuffle(voting_receipts)  # Shuffle to break link from timestamps in audit log
     merkle_tree = MerkleTree(voting_receipts)
-    MerkleLog.add_root(merkle_tree.get_root())
-
-
+    root = merkle_tree.get_root()
+    
+    results = {}
     voting_options = db.session.scalars(
         sa.select(VotingOption).where(VotingOption.voting_session_id == voting_session.id))
     for option in voting_options:
         option.product_ciphertexts()
         db.session.flush()
         option.aggregate_plaintext = paillier_cryptosystem.decrypt_ciphertext(int(option.aggregate_ciphertext))
+        db.session.flush()
+        results[option.option] = option.aggregate_plaintext
     db.session.commit()
 
+    add_to_results(root, results)
+
     return schedule.CancelJob
+
+def add_to_results(root_hash, vote_results):
+    FILE_PATH = "./results.jsonl"
+    dict_info = {
+        "root_hash": root_hash,
+        "results": vote_results,
+    }
+    to_write = json.dumps(dict_info)
+    with open(FILE_PATH, "a") as file:
+        file.write(f"\n{to_write}")
 
 def add_voter_ciphertexts(vote_choice):
     vote_cast = VoterChoice(voting_session_id=g.active_session.id)  # Creates Voter Choice row
