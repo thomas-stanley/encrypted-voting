@@ -1,5 +1,4 @@
 import json
-from datetime import datetime
 from hashlib import sha256
 
 class AuditLog:

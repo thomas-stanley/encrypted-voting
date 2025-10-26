@@ -10,7 +10,7 @@ from app import app, db
 from app.models import VotingSession, VotingOption, VoterChoice, VoterCiphertext
 from app.paillier.threshold_paillier import Paillier
 from app.paillier.encryption import encrypt
-from app.merkle_tree import MerkleTree, MerkleLog
+from app.merkle_tree import MerkleTree
 from app.audit_log import AuditLog
 
 @app.before_request
