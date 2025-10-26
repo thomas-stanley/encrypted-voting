@@ -6,7 +6,7 @@ class AuditLog:
     FILE_PATH = "./logs.jsonl"
 
     @classmethod
-    def new_entry(cls, timestamp, event, token_hash=None):  # In the future it may be worth adding the voting topic to the entry
+    def new_entry(cls, timestamp, event, token_hash=None, vote_id=None):  # In the future it may be worth adding the voting topic to the entry
         with open(cls.FILE_PATH, "r") as file:
             most_recent = file.read().splitlines()[-1]  # Will need improving if the file ever gets very big
             last_entry_dict = json.loads(most_recent)
@@ -16,14 +16,23 @@ class AuditLog:
                     "event": event,
                     "timestamp": timestamp.strftime("%Y/%m/%d, %H:%M:%S"),
                     "token_hash": token_hash,
-                    "previous_hash": last_entry_dict["entry_hash"]
+                    "previous_hash": last_entry_dict["entry_hash"],
                 }
-            elif event == "NEW_VOTE":
+            elif event == "VOTE_START":
                 entry = {
                     "index": last_entry_dict["index"] + 1,
                     "event": event,
                     "timestamp": timestamp.strftime("%Y/%m/%d, %H:%M:%S"),
-                    "previous_hash": last_entry_dict["entry_hash"]
+                    "vote_id": vote_id,
+                    "previous_hash": last_entry_dict["entry_hash"],
+                }
+            elif event == "VOTE_END":
+                entry = {
+                    "index": last_entry_dict["index"] + 1,
+                    "event": event,
+                    "timestamp": timestamp.strftime("%Y/%m/%d, %H:%M:%S"),
+                    "vote_id": vote_id,
+                    "previous_hash": last_entry_dict["entry_hash"],            
                 }
             else:
                 raise ValueError("An Invalid Event Was Passed.")
