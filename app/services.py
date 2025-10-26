@@ -62,9 +62,8 @@ def start_vote(topic: str, vote_options: list, duration: int):
 
     # Wait for end of vote
     schedule.every(duration).minutes.do(end_routine, new_vote, paillier_cryptosystem)
-    while True:
-        schedule.run_pending()
-        sleep(1)
+    sleep(duration * 60)  # Sleep until end of vote, for preventing some random error, 1 second can just be added to it if needed
+    schedule.run_pending()
 
 def end_routine(voting_session, paillier_cryptosystem):
     print(f"end routine running at {datetime.now()}")
@@ -97,7 +96,7 @@ def add_to_results(root_hash, vote_results, vote_id, end_time):
     FILE_PATH = "./results.jsonl"
     dict_info = {
         "vote_id": vote_id,
-        "end_time": end_time,
+        "end_time": end_time.strftime("%Y/%m/%d, %H:%M:%S"),
         "root_hash": root_hash,
         "results": vote_results,
     }
