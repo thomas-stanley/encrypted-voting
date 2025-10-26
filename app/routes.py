@@ -54,9 +54,9 @@ def vote():
         logout_user()
 
         vote_choice = form.vote_options.data
-        add_voter_ciphertexts(vote_choice)
+        receipt = add_voter_ciphertexts(vote_choice)  # Adds ciphertexts and returns receipt
 
-        flash("Vote Successfully Cast! You Can Find It In The Logs")
+        flash(f"Vote Successfully Cast! Your Receipt is '{receipt}'. You Can Find The Timestamp Of Your Vote On The Logs Page. Once The Vote Ends, You Can Do A Merkle Proof With Your Receipt To Verify Vote Inclusion On The Results Page.")
         return redirect(url_for("index"))
     return render_template("vote.html", title="Vote", form=form, vote_active=g.active_session)
 
