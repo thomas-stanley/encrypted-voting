@@ -123,3 +123,5 @@ def add_voter_ciphertexts(vote_choice):
     vote_cast.generate_receipt()
     
     db.session.commit()
+
+    return vote_cast.receipt
