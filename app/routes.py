@@ -72,7 +72,7 @@ def login():
     form = LoginForm()
     if form.validate_on_submit():
         users = db.session.scalars(
-            sa.select(VoterToken).where(VoterToken.spent_at.is_(None) & VoterToken.voting_session_id == g.active_session.id))
+            sa.select(VoterToken).where(VoterToken.spent_at.is_(None) & (VoterToken.voting_session_id == g.active_session.id)))
         if users is not None:
             for u in users:
                 if u.check_token(form.token.data):
