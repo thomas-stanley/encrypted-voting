@@ -72,6 +72,8 @@ def end_routine(voting_session, paillier_cryptosystem):
 
     voting_receipts = db.session.scalars(
         sa.select(VoterChoice.receipt).where(VoterChoice.voting_session_id == voting_session.id)).all()
+    if not voting_receipts:
+        raise ValueError("No Votes Were Submitted.")
     random.shuffle(voting_receipts)  # Shuffle to break link from timestamps in audit log
     merkle_tree = MerkleTree(voting_receipts)
     root = merkle_tree.get_root()
