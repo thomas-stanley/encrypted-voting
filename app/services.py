@@ -46,7 +46,6 @@ def start_vote(topic: str, vote_options: list, duration: int):
     paillier_cryptosystem = Paillier()
     start_time = datetime.now()
     end_time = start_time + timedelta(minutes=duration)
-    AuditLog.new_entry(start_time, "NEW_VOTE")
     new_vote = VotingSession(topic=topic,
                             start_time=start_time,
                             end_time=end_time,
@@ -55,6 +54,7 @@ def start_vote(topic: str, vote_options: list, duration: int):
                             public_theta=str(paillier_cryptosystem.theta))
     db.session.add(new_vote)
     db.session.flush()
+    AuditLog.new_entry(start_time, "VOTE_START", vote_id=new_vote.id)
 
     for option in vote_options:
         new_option = VotingOption(option=option, voting_session_id=new_vote.id)
@@ -87,13 +87,16 @@ def end_routine(voting_session, paillier_cryptosystem):
         results[option.option] = option.aggregate_plaintext
     db.session.commit()
 
-    add_to_results(root, results)
+    AuditLog.new_entry(voting_session.end_time, "VOTE_END", vote_id=voting_session.id)
+    add_to_results(root, results, voting_session.id, voting_session.end_time)
 
     return schedule.CancelJob
 
-def add_to_results(root_hash, vote_results):
+def add_to_results(root_hash, vote_results, vote_id, end_time):
     FILE_PATH = "./results.jsonl"
     dict_info = {
+        "vote_id": vote_id,
+        "end_time": end_time,
         "root_hash": root_hash,
         "results": vote_results,
     }
