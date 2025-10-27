@@ -7,3 +7,8 @@ TODO:
 * link decryption shares in the db so they can be published - publish them all with the results
 * add a verification when you cast a vote to ensure that it is your choice (a small popup)
 * fix startup.sh file so it works properly on bash
+* add email support for sending voting token
+* add css for styling
+* add js for styling and improving some features (such as easier merkle tree lookup)
+* potentially add ajax for real-time updates (such as amount of time remaining for vote)
+* host the website
