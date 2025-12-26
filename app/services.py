@@ -45,12 +45,14 @@ def start_vote(topic: str, vote_options: list, duration: int):
     paillier_cryptosystem = Paillier()
     start_time = datetime.now()
     end_time = start_time + timedelta(minutes=duration)
-    new_vote = VotingSession(topic=topic,
-                            start_time=start_time,
-                            end_time=end_time,
-                            public_g=str(paillier_cryptosystem.g),  # Have to be strings as they are too big for SQLite INTEGER
-                            public_n=str(paillier_cryptosystem.n),
-                            public_theta=str(paillier_cryptosystem.theta))
+    new_vote = VotingSession(
+        topic=topic,
+        start_time=start_time,
+        end_time=end_time,
+        public_g=str(paillier_cryptosystem.g),  # Have to be strings as they are too big for SQLite INTEGER
+        public_n=str(paillier_cryptosystem.n),
+        public_theta=str(paillier_cryptosystem.theta)
+    )
     db.session.add(new_vote)
     db.session.flush()
     AuditLog.new_entry(start_time, "VOTE_START", vote_id=new_vote.id)
@@ -133,9 +135,11 @@ def add_voter_ciphertexts(vote_choice):
     for vote_option in voting_options:
         vote_polarity = 1 if vote_choice == vote_option.option else 0
         ciphertext = encrypt(vote_polarity)
-        option_ciphertext = VoterCiphertext(ciphertext=str(ciphertext),
-                                            voter_choice_id=vote_cast.id,
-                                            voting_option_id=vote_option.id)
+        option_ciphertext = VoterCiphertext(
+            ciphertext=str(ciphertext),
+            voter_choice_id=vote_cast.id,
+            voting_option_id=vote_option.id,
+        )
         db.session.add(option_ciphertext)
     db.session.flush()
 
