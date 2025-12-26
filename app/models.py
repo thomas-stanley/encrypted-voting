@@ -64,6 +64,11 @@ class VotingOption(db.Model):  # Under Voting Session
             ciphertext_product *= int(cipher)
         self.aggregate_ciphertext = str(ciphertext_product)
 
+class VoteOptionShare(db.Model):  # Under Voting Option
+    id: so.Mapped[int] = so.mapped_column(primary_key=True)
+    share_index: so.Mapped[int] = so.mapped_column(sa.Integer())  # j value
+    decryption_share: so.Mapped[str] = so.mapped_column(sa.String())
+    voting_option_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey(VotingOption.id), index=True)
 
 class VoterCiphertext(db.Model):  # Under Voter Choice and Voting Option
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
