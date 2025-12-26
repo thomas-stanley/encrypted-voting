@@ -7,7 +7,7 @@ from Crypto.Random import random
 from flask import g
 import sqlalchemy as sa
 from app import app, db
-from app.models import VotingSession, VotingOption, VoterChoice, VoterCiphertext
+from app.models import VotingSession, VotingOption, VoterChoice, VoterCiphertext, VoteOptionShare
 from app.paillier.threshold_paillier import Paillier
 from app.paillier.encryption import encrypt
 from app.merkle_tree import MerkleTree
@@ -77,27 +77,46 @@ def end_routine(voting_session, paillier_cryptosystem):
     root = merkle_tree.get_root()
     
     results = {}
+    decryption_shares = {}
     voting_options = db.session.scalars(
         sa.select(VotingOption).where(VotingOption.voting_session_id == voting_session.id))
     for option in voting_options:
         option.product_ciphertexts()
         db.session.flush()
         option.aggregate_plaintext = paillier_cryptosystem.decrypt_ciphertext(int(option.aggregate_ciphertext))
+        print(option.aggregate_plaintext)
         db.session.flush()
+
+        decryption_shares[option.option] = paillier_cryptosystem.decryption_shares
+        print("Reached here")
+        for option_share in paillier_cryptosystem.decryption_shares:
+            print(option_share)
+            share = VoteOptionShare(
+                share_index=option_share[0],
+                decryption_share=str(option_share[1]),
+                voting_option_id=option.id,
+            )
+            db.session.add(share)
+            db.session.flush()
+            print("Share added")
+        
+        print("Pushing aggregate plaintext")
         results[option.option] = option.aggregate_plaintext
+        print("Plaintext pushed")
     db.session.commit()
 
     AuditLog.new_entry(voting_session.end_time, "VOTE_END", vote_id=voting_session.id)
-    add_to_results(root, results, voting_session.id, voting_session.end_time)
+    add_to_results(root, decryption_shares, results, voting_session.id, voting_session.end_time)
 
     return schedule.CancelJob
 
-def add_to_results(root_hash, vote_results, vote_id, end_time):
+def add_to_results(root_hash, decryption_shares, vote_results, vote_id, end_time):
     FILE_PATH = "./results.jsonl"
     dict_info = {
         "vote_id": vote_id,
         "end_time": end_time.strftime("%Y/%m/%d, %H:%M:%S"),
         "root_hash": root_hash,
+        "decryption_shares": decryption_shares,
         "results": vote_results,
     }
     to_write = json.dumps(dict_info)
