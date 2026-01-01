@@ -2,9 +2,9 @@
 
 {% block content %}
     {% if voting_info %}
-        <h1>The Current Vote is for {{ voting_info.topic }}</h1>
+        <h1 class="text-center">The Current Vote is for {{ voting_info.topic }}</h1>
         <h2>This Vote ends in {{ voting_info.time_remaining }}</h2>
     {% else %}
-        <h1>There is no Current Vote</h1>
+        <h1 class="text-center">There is no Current Vote</h1>
     {% endif %}
 {% endblock %}
