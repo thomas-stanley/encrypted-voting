@@ -10,7 +10,7 @@ from app import db, login
 
 class VotingSession(db.Model):
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
-    topic: so.Mapped[str] = so.mapped_column(sa.String(256), index=True)
+    topic: so.Mapped[str] = so.mapped_column(sa.String(64), index=True)
     start_time: so.Mapped[datetime] = so.mapped_column(sa.TIMESTAMP(), index=True)
     end_time: so.Mapped[datetime] = so.mapped_column(sa.TIMESTAMP(), index=True)
     public_g: so.Mapped[str] = so.mapped_column(sa.String())  # Public key elements
