@@ -1,7 +1,20 @@
 {% extends "base.html" %}
 
 {% block content %} <!-- Should add pagination in the future-->
-    {% for entry in log_tuple %}
-        {{ entry }}<br>
-    {% endfor %}
+    <div class="accordion" id="logsAccordion">
+        {% for entry in log_tuple %}
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ entry['index'] }}">
+                        {{ entry["index"] }}: {{ entry["event"] }}
+                    </button>
+                </h2>
+                <div id="collapse{{ entry['index'] }}" class="accordion-collapse collapse" data-bs-parent="#logsAccordion">
+                    <div class="accordion-body">
+                        {{ entry }}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
 {% endblock %}
