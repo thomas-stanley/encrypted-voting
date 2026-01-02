@@ -17,7 +17,9 @@
                                 <div class="accordion-body">
                                     <ul class="list-group">
                                         {% for log_datum in entry.items() %}
-                                        <li class="list-group-item"> {{ log_datum[0] }}: {{ log_datum[1] }} </li>
+                                            {% if log_datum[0] not in ("index", "event") %} <!-- Don't repeat information given in the accordion header-->
+                                                <li class="list-group-item"> {{ log_datum[0] }}: {{ log_datum[1] }} </li>
+                                            {% endif %}
                                         {% endfor %}
                                     </ul>
                                 </div>
