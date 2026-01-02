@@ -3,7 +3,7 @@ from wtforms import PasswordField, StringField, IntegerField, RadioField, Submit
 from wtforms.validators import DataRequired, NumberRange, Length
 
 class LoginForm(FlaskForm):
-    token = PasswordField("Token", validators=[DataRequired()])
+    token = PasswordField("Token", validators=[DataRequired(), Length(max=64)])
     submit = SubmitField("Login")
 
 class VoteForm(FlaskForm):
