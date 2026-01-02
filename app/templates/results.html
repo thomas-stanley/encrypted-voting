@@ -1,12 +1,32 @@
 {% extends "base.html" %}
 
 {% block content %}
-    {% if voting_info %}
-        <h1>Voting Results and Merkle Root Will Appear Here Once the Current Vote Finishes.</h1>
-        <h2>This Vote ends in {{ voting_info.time_remaining }}</h2>
-    {% endif %}
-        {% for entry in results_tuple %}
-            {{ entry }}<br>
-        {% endfor %}
-    <hr>
+    <div class="container-fluid mt-3">
+        <div class="row justify-content-center">
+            <div class="col-md-12"> <!-- May change this at some later point-->
+                {% if voting_info %}
+                    <h1>Voting Results Will Appear Here Once Vote Finishes in {{ voting_info.time_remaining }}.</h1>
+                    <h2>Below are Past Vote Results:</h2>
+                {% else %}
+                    <h1>Voting Results</h1>
+                {% endif %}
+                <div class="accordion" id="resultsAccordion">
+                    {% for entry in results_tuple %}
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ entry['vote_id'] }}">
+                                    Vote {{ entry["vote_id"] }} ending at {{ entry["end_time"] }}
+                                </button>
+                            </h2>
+                            <div id="collapse{{ entry['vote_id'] }}" class="accordion-collapse collapse" data-bs-parent="#resultsAccordion">
+                                <div class="accordion-body">
+                                    {{ entry }}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
 {% endblock %}
