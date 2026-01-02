@@ -9,7 +9,7 @@
                     {% for entry in log_tuple %}
                         <div class="accordion-item">
                             <h2 class="accordion-header">
-                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ entry['index'] }}" aria-expanded="false" aria-controls="collapse{{ entry['index'] }}">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ entry['index'] }}" aria-expanded="false" aria-controls="collapse{{ entry['index'] }}">
                                     {{ entry["index"] }}: {{ entry["event"] }}
                                 </button>
                             </h2>
