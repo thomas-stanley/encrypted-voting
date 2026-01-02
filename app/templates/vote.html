@@ -2,23 +2,27 @@
 
 {% block content %}
     {% if vote_active %}
-        <h1>Cast Your Vote</h1>
-        <form action="" method="post" novalidate>
-            {{ form.hidden_tag() }}
-            <p>
-                {{ form.vote_options.label }}<br>
-                {% for sub_option in form.vote_options %}
-                    <div>
-                        <p>
-                            {{ sub_option }} {{ sub_option.label }}
-                        </p>
-                    </div>
-                {% endfor %}
-            </p>
-            <p>
-                {{ form.submit() }}
-            </p>
-        </form>
+        <div class="container-fluid mt-3">
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <h1 class="mb-3">Cast Your Vote</h1>
+                    <form action="" method="post" novalidate>
+                        {{ form.hidden_tag() }}
+                        <div class="mb-3">
+                            {{ form.vote_options.label(class="form-label") }}<br>
+                            {% for sub_option in form.vote_options %}
+                                <div class="form-check">
+                                     {{ sub_option(class="form-check-input") }} {{ sub_option.label(class="form-check-label") }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div class="d-grid">
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+                    </form>
+                </div> 
+            </div>
+        </div>
     {% else %}
         <h1>There is no Current Vote</h1>
     {% endif %}
