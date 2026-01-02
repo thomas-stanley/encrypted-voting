@@ -11,7 +11,11 @@
                 </h2>
                 <div id="collapse{{ entry['index'] }}" class="accordion-collapse collapse" data-bs-parent="#logsAccordion">
                     <div class="accordion-body">
-                        {{ entry }}
+                        <ul class="list-group">
+                            {% for log_datum in entry.items() %}
+                            <li class="list-group-item"> {{ log_datum[0] }}: {{ log_datum[1] }} </li>
+                            {% endfor %}
+                        </ul>
                     </div>
                 </div>
             </div>
