@@ -1,24 +1,31 @@
 {% extends "base.html" %}
 
 {% block content %} <!-- Should add pagination in the future-->
-    <div class="accordion" id="logsAccordion">
-        {% for entry in log_tuple %}
-            <div class="accordion-item">
-                <h2 class="accordion-header">
-                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ entry['index'] }}">
-                        {{ entry["index"] }}: {{ entry["event"] }}
-                    </button>
-                </h2>
-                <div id="collapse{{ entry['index'] }}" class="accordion-collapse collapse" data-bs-parent="#logsAccordion">
-                    <div class="accordion-body">
-                        <ul class="list-group">
-                            {% for log_datum in entry.items() %}
-                            <li class="list-group-item"> {{ log_datum[0] }}: {{ log_datum[1] }} </li>
-                            {% endfor %}
-                        </ul>
-                    </div>
+    <div class="container-fluid mt-3">
+        <div class="row justify-content-center">
+            <div class="col-md-12"> <!-- May change this at some later point-->
+                <div class="accordion" id="logsAccordion">
+                    <h1 class="mb-3">Logs</h1>
+                    {% for entry in log_tuple %}
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ entry['index'] }}" aria-expanded="false" aria-controls="collapse{{ entry['index'] }}">
+                                    {{ entry["index"] }}: {{ entry["event"] }}
+                                </button>
+                            </h2>
+                            <div id="collapse{{ entry['index'] }}" class="accordion-collapse collapse" data-bs-parent="#logsAccordion">
+                                <div class="accordion-body">
+                                    <ul class="list-group">
+                                        {% for log_datum in entry.items() %}
+                                        <li class="list-group-item"> {{ log_datum[0] }}: {{ log_datum[1] }} </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
                 </div>
             </div>
-        {% endfor %}
+        </div>
     </div>
 {% endblock %}
