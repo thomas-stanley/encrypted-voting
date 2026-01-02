@@ -29,10 +29,12 @@
                                             </h2>
                                             <div id="collapseResults{{ entry['vote_id'] }}" class="accordion-collapse collapse show" data-bs-parent="#{{ entry['vote_id'] }}Acccordion">
                                                 <div class="accordion-body">
-                                                    Voting Results: 
-                                                    {% for result in entry["results"].items() %}
-                                                        {{ result[0] }}: {{ result[1] }}
-                                                    {% endfor %}
+                                                    <h5>Voting Results</h5>
+                                                    <ul class="list-group">
+                                                        {% for result in entry["results"].items() %}
+                                                            <li class="list-group-item">{{ result[0] }}: {{ result[1] }}</li>
+                                                        {% endfor %}
+                                                    </ul>
                                                 </div>
                                             </div>
                                         </div>
