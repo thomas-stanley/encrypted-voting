@@ -1,4 +1,3 @@
-import json
 from hashlib import sha256
 
 class MerkleNode:  # Potentially split this into leaves and other nodes
