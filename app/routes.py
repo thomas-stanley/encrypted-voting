@@ -7,7 +7,7 @@ from app.forms import LoginForm, VoteForm, CreateVoteForm
 from app.models import VoterToken
 from app.services import get_current_info, get_voting_options, add_voter_ciphertexts, start_vote
 from app.audit_log import AuditLog
-from app.merkle_tree import MerkleLog
+from app.results_handling import Results
 
 @app.route("/")
 @app.route("/index")
@@ -22,7 +22,7 @@ def logs():
 @app.route("/results")
 def results():
     voting_info = get_current_info()
-    return render_template("results.html", title="Results", voting_info=voting_info, results_tuple=MerkleLog.get_roots())
+    return render_template("results.html", title="Results", voting_info=voting_info, results_tuple=Results.get_results())
 
 @app.route("/create_vote", methods=["GET", "POST"])
 def create_vote():
