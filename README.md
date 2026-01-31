@@ -13,3 +13,7 @@ TODO:
 * add js for styling and improving some features (such as easier merkle tree lookup)
 * potentially add ajax for real-time updates (such as amount of time remaining for vote)
 * host the website
+
+
+For setup on systems that support bash, run:
+`source ./startup.sh`

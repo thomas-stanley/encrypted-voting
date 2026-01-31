@@ -1,12 +1,76 @@
 {% extends "base.html" %}
 
 {% block content %}
-    {% if voting_info %}
-        <h1>Voting Results and Merkle Root Will Appear Here Once the Current Vote Finishes.</h1>
-        <h2>This Vote ends in {{ voting_info.time_remaining }}</h2>
-    {% endif %}
-        {% for entry in results_tuple %}
-            {{ entry }}<br>
-        {% endfor %}
-    <hr>
+    <div class="container-fluid mt-3">
+        <div class="row justify-content-center">
+            <div class="col-md-12"> <!-- May change this at some later point-->
+                {% if voting_info %}
+                    <h1>Voting Results Will Appear Here Once Vote Finishes in {{ voting_info.time_remaining }}.</h1>
+                    <h2>Below are Past Vote Results:</h2>
+                {% else %}
+                    <h1>Voting Results</h1>
+                {% endif %}
+                <div class="accordion" id="resultsAccordion">
+                    {% for entry in results_tuple %}
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ entry['vote_id'] }}"  aria-expanded="false" aria-controls="collapse{{ entry['vote_id'] }}">
+                                    Vote {{ entry["vote_id"] }} ending at {{ entry["end_time"] }}
+                                </button>
+                            </h2>
+                            <div id="collapse{{ entry['vote_id'] }}" class="accordion-collapse collapse" data-bs-parent="#resultsAccordion">
+                                <div class="accordion-body">
+                                    <div class="accordion" id="{{ entry['vote_id'] }}Acccordion">
+                                        <div class="accordion-item">
+                                            <h2 class="accordion-header">
+                                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseResults{{ entry['vote_id'] }}" aria-expanded="true" aria-controls="collapseResults{{ entry['vote_id'] }}">
+                                                    Outcome
+                                                </button>
+                                            </h2>
+                                            <div id="collapseResults{{ entry['vote_id'] }}" class="accordion-collapse collapse show" data-bs-parent="#{{ entry['vote_id'] }}Acccordion">
+                                                <div class="accordion-body">
+                                                    <h5>Voting Results</h5>
+                                                    <ul class="list-group">
+                                                        {% for result in entry["results"].items() %}
+                                                            <li class="list-group-item">{{ result[0] }}: {{ result[1] }}</li>
+                                                        {% endfor %}
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="accordion-item">
+                                            <h2 class="accordion-header">
+                                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseMerkle{{ entry['vote_id'] }}" aria-expanded="false" aria-controls="collapseMerkle{{ entry['vote_id'] }}">
+                                                    Merkle Root (Advanced)
+                                                </button>
+                                            </h2>
+                                            <div id="collapseMerkle{{ entry['vote_id'] }}" class="accordion-collapse collapse" data-bs-parent="#{{ entry['vote_id'] }}Acccordion">
+                                                <div class="accordion-body">
+                                                    {{ entry["root_hash"] }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="accordion-item">
+                                            <h2 class="accordion-header">
+                                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseShares{{ entry['vote_id'] }}" aria-expanded="false" aria-controls="collapseShares{{ entry['vote_id'] }}">
+                                                    Decryption Shares (Advanced)
+                                                </button>
+                                            </h2>
+                                            <div id="collapseShares{{ entry['vote_id'] }}" class="accordion-collapse collapse" data-bs-parent="#{{ entry['vote_id'] }}Acccordion">
+                                                <div class="accordion-body">
+                                                    {% for vote_option in entry["decryption_shares"].items() %}
+                                                        {{ vote_option[0] }}:<br> {{ vote_option[1] }}
+                                                    {% endfor %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
 {% endblock %}

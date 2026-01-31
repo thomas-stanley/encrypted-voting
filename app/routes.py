@@ -27,7 +27,7 @@ def results():
 @app.route("/create_vote", methods=["GET", "POST"])
 def create_vote():
     if g.active_session:
-        flash("Active Vote Already")
+        flash("Active vote already.", "info")
         return redirect(url_for("index"))
     form = CreateVoteForm()
     if form.validate_on_submit():
@@ -40,10 +40,10 @@ def create_vote():
 @login_required
 def vote():
     if current_user.is_anonymous:
-        flash("Please Login First")
+        flash("Please log in first.", "info")
         return redirect(url_for("login"))
     elif not g.active_session:
-        flash("No Current Vote")
+        flash("No current vote.", "info")
         return redirect(url_for("logout"))
     form = VoteForm()
     form.vote_options.choices = [row.option for row in get_voting_options()]
@@ -56,7 +56,7 @@ def vote():
         vote_choice = form.vote_options.data
         receipt = add_voter_ciphertexts(vote_choice)  # Adds ciphertexts and returns receipt
 
-        flash(f"Vote Successfully Cast! Your Receipt is '{receipt}'. You Can Find The Timestamp Of Your Vote On The Logs Page. Once The Vote Ends, You Can Do A Merkle Proof With Your Receipt To Verify Vote Inclusion On The Results Page.")
+        flash(f"Vote successfully cast! Your receipt is '{receipt}'. You can find the timestamp of your vote on the Logs page. Once the vote ends, you can do a Merkle proof with your receipt to verify vote inclusion on the Results page.", "success")
         return redirect(url_for("index"))
     return render_template("vote.html", title="Vote", form=form, vote_active=g.active_session)
 
@@ -64,10 +64,10 @@ def vote():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
-        flash("Already Logged In")
+        flash("Already logged in.", "info")
         return redirect(url_for("vote"))
     elif not g.active_session:  # Don't do login if there is no vote on.
-        flash("No Current Vote")
+        flash("No current vote.", "info")
         return redirect(url_for("index"))
     form = LoginForm()
     if form.validate_on_submit():
@@ -81,7 +81,7 @@ def login():
                     if not next_page or urlsplit(next_page).netloc != "":  # Default move if there is no 'next' or if 'next' is a full url with domain name
                         next_page = url_for("vote")
                     return redirect(next_page)
-        flash("Invalid Token or Token Used")
+        flash("Invalid token or token used.", "danger")
         return redirect(url_for("login"))
     return render_template("login.html", title="Login", form=form)
 
