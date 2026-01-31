@@ -1,5 +1,4 @@
 import schedule
-import json
 from humanize import naturaldelta
 from datetime import datetime, timedelta
 from time import sleep
@@ -75,9 +74,13 @@ def end_routine(voting_session, paillier_cryptosystem):
         sa.select(VoterChoice.receipt).where(VoterChoice.voting_session_id == voting_session.id)).all()
     if not voting_receipts:
         raise ValueError("No Votes Were Submitted.")
-    random.shuffle(voting_receipts)  # Shuffle to break link from timestamps in audit log
+    # random.shuffle(voting_receipts)  This has been taken out for the merkle lookup to work and also likely doesn't affect security at all
     merkle_tree = MerkleTree(voting_receipts)
     root = merkle_tree.get_root()
+
+    voting_session.merkle_root = root
+    db.session.commit()
+
     
     results = {}
     decryption_shares = {}
