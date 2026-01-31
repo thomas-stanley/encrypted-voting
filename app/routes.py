@@ -3,10 +3,11 @@ from flask import render_template, flash, redirect, url_for, request, g
 from flask_login import current_user, login_user, logout_user, login_required
 import sqlalchemy as sa
 from app import app, db
-from app.forms import LoginForm, VoteForm, CreateVoteForm
-from app.models import VoterToken
+from app.forms import LoginForm, VoteForm, CreateVoteForm, MerkleForm
+from app.models import VoterToken, VoterChoice, VotingSession
 from app.services import get_current_info, get_voting_options, add_voter_ciphertexts, start_vote
 from app.audit_log import AuditLog
+from app.merkle_tree import MerkleTree, verify_proof
 from app.results_handling import Results
 
 @app.route("/")
@@ -19,10 +20,32 @@ def index():
 def logs():
     return render_template("logs.html", title="Logs", log_tuple=AuditLog.get_logs())
 
-@app.route("/results")
+@app.route("/results", methods=["GET", "POST"])
 def results():
     voting_info = get_current_info()
-    return render_template("results.html", title="Results", voting_info=voting_info, results_tuple=Results.get_results())
+    results_tuple = Results.get_results()
+    forms = {entry["vote_id"]: MerkleForm(prefix=str(entry["vote_id"])) for entry in results_tuple}
+    merkle_proof = None
+
+    for vote_id, form in forms.items():
+        if form.validate_on_submit():
+            receipt = form.receipt.data
+            leaves = db.session.scalars(
+                sa.select(VoterChoice.receipt).where(VoterChoice.voting_session_id == vote_id)).all()
+            root = db.session.scalars(
+                sa.select(VotingSession.merkle_root).where(VotingSession.id == vote_id)).one()
+
+            tree = MerkleTree(leaves)
+            proof = tree.get_proof(receipt)
+
+            if proof:
+                valid = verify_proof(receipt, proof, root)
+                if valid: 
+                    flash(f"Receipt has valid merkle proof {proof}.", "success")
+                    return redirect(url_for("results"))
+            flash(f"Receipt not included in Vote {vote_id}.", "danger")
+            return redirect(url_for("results"))
+    return render_template("results.html", title="Results", forms=forms, voting_info=voting_info, results_tuple=results_tuple)
 
 @app.route("/create_vote", methods=["GET", "POST"])
 def create_vote():
