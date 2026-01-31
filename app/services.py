@@ -86,13 +86,10 @@ def end_routine(voting_session, paillier_cryptosystem):
         option.product_ciphertexts()
         db.session.flush()
         option.aggregate_plaintext = paillier_cryptosystem.decrypt_ciphertext(int(option.aggregate_ciphertext))
-        print(option.aggregate_plaintext)
         db.session.flush()
 
         decryption_shares[option.option] = paillier_cryptosystem.decryption_shares
-        print("Reached here")
         for option_share in paillier_cryptosystem.decryption_shares:
-            print(option_share)
             share = VoteOptionShare(
                 share_index=option_share[0],
                 decryption_share=str(option_share[1]),
