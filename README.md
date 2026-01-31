@@ -6,10 +6,10 @@ TODO:
 * ~~link decryption shares in the db so they can be published - publish them all with the results~~
 * ~~add css for styling~~
 * ~~Ensure merkle tree lookup and proof is working~~
+* ~~Move from schedule to alternative~~
 
 High Priority:
 * add email support for sending voting token
-* Move from schedule to cron
 
 Medium Priorty:
 * fix startup.sh file so it works properly on bash
