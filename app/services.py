@@ -12,6 +12,7 @@ from app.paillier.threshold_paillier import Paillier
 from app.paillier.encryption import encrypt
 from app.merkle_tree import MerkleTree
 from app.audit_log import AuditLog
+from app.results_handling import Results
 
 @app.before_request
 def get_current_session():
@@ -105,22 +106,10 @@ def end_routine(voting_session, paillier_cryptosystem):
     db.session.commit()
 
     AuditLog.new_entry(voting_session.end_time, "VOTE_END", vote_id=voting_session.id)
-    add_to_results(root, decryption_shares, results, voting_session.id, voting_session.end_time)
+    Results.add_to_results(root, decryption_shares, results, voting_session.id, voting_session.end_time)
 
     return schedule.CancelJob
 
-def add_to_results(root_hash, decryption_shares, vote_results, vote_id, end_time):
-    FILE_PATH = "./results.jsonl"
-    dict_info = {
-        "vote_id": vote_id,
-        "end_time": end_time.strftime("%Y/%m/%d, %H:%M:%S"),
-        "root_hash": root_hash,
-        "decryption_shares": decryption_shares,
-        "results": vote_results,
-    }
-    to_write = json.dumps(dict_info)
-    with open(FILE_PATH, "a") as file:
-        file.write(f"{to_write}\n")
 
 def add_voter_ciphertexts(vote_choice):
     vote_cast = VoterChoice(voting_session_id=g.active_session.id)  # Creates Voter Choice row
