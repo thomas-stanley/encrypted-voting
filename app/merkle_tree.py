@@ -78,16 +78,6 @@ def verify_proof(user_hash, proof, merkle_root):
     return current == merkle_root
 
 
-class MerkleLog:
-    FILE_PATH = "./results.jsonl"
-
-    @classmethod
-    def get_roots(cls):
-        with open(cls.FILE_PATH, "r") as file:
-            data = tuple(json.loads(line) for line in file)
-            return data
-
-
 if __name__=="__main__":
     test_leaves = [1, 2, 3, 4, 5, 6, 7, 8 , 9, 10]
     hashed_test_leaves = [sha256(str(i).encode()).hexdigest() for i in test_leaves]
