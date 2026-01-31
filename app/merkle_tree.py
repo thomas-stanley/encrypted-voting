@@ -52,26 +52,30 @@ class MerkleTree:
             parent = current.parent
             if parent.left == current:
                 sibling = parent.right
+                proof_side = "R"
             elif parent.right == current:
                 sibling = parent.left
+                proof_side = "L"
             else:
                 raise Exception("An error with the parent node's children occurred.")
-            
-            proof.append(sibling.value_hash if sibling else current.value_hash)  # Duplicate if odd number of children
+
+            proof.append((sibling.value_hash if sibling else current.value_hash, proof_side))  # Duplicate if odd number of children
             current = parent
         return proof
     
-    def verify_proof(self, user_hash, proof):
-        user_leaf_index = self.leaf_lookup.get(user_hash)  # May be redundant if we assume valid user_hash
-        if user_leaf_index == None:  # Exit if user's hash is not a leaf
-            return None
-        
-        current = self.leaves[user_leaf_index].value_hash
-        for sibling_hash in proof:
-            combined = (current + sibling_hash)
-            current = sha256(combined.encode()).hexdigest()
-        
-        return current == self.get_root()
+def verify_proof(user_hash, proof, merkle_root):
+    
+    current = user_hash
+    for sibling_hash, side in proof:
+        if side == "R":
+            combined = current + sibling_hash  # Sibling on right side
+        elif side == "L":
+            combined = sibling_hash + current  # Sibling on left side
+        else:
+            raise Exception("An error with the sibling side occurred.")
+        current = sha256(combined.encode()).hexdigest()
+    
+    return current == merkle_root
 
 
 class MerkleLog:
@@ -87,10 +91,10 @@ class MerkleLog:
 if __name__=="__main__":
     test_leaves = [1, 2, 3, 4, 5, 6, 7, 8 , 9, 10]
     hashed_test_leaves = [sha256(str(i).encode()).hexdigest() for i in test_leaves]
-    # print(hashed_test_leaves)
+    print(hashed_test_leaves)
     test_tree = MerkleTree(hashed_test_leaves)
     proof = test_tree.get_proof("6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b")  # Test for 1
     print("----")
     print(test_tree.get_root())
     print("----")
-    print(test_tree.verify_proof("6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b", proof))
+    print(verify_proof("6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b", proof, test_tree.get_root()))
