@@ -2,12 +2,12 @@ TODO:
 
 * ~~link voter token to the specific voting session~~
 * ~~fix the infinite loop in the schedule for the end routine~~
-* ~~give users their receipt after voting~~ and setup the merkle proof
+* ~~give users their receipt after voting~~
 * ~~link decryption shares in the db so they can be published - publish them all with the results~~
 * ~~add css for styling~~
 
 High Priority:
-* Ensure merkle tree lookup is working
+* Ensure merkle tree lookup and proof is working
 * add email support for sending voting token
 * add js for styling and improving some features (such as easier merkle tree lookup)
 * host the website (potentially with https)
