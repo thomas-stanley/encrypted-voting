@@ -1,11 +1,10 @@
-import schedule
 from humanize import naturaldelta
 from datetime import datetime, timedelta
 from time import sleep
 from Crypto.Random import random
 from flask import g
 import sqlalchemy as sa
-from app import app, db
+from app import app, db, scheduler
 from app.models import VotingSession, VotingOption, VoterChoice, VoterCiphertext, VoteOptionShare
 from app.paillier.threshold_paillier import Paillier
 from app.paillier.encryption import encrypt
@@ -63,55 +62,59 @@ def start_vote(topic: str, vote_options: list, duration: int):
     db.session.commit()
 
     # Wait for end of vote
-    schedule.every(duration).minutes.do(end_routine, new_vote, paillier_cryptosystem)
-    sleep(duration * 60)  # Sleep until end of vote, for preventing some random error, 1 second can just be added to it if needed
-    schedule.run_pending()
+    scheduler.add_job(
+        func=end_routine,
+        trigger="date",
+        run_date=end_time,
+        args=[new_vote.id, paillier_cryptosystem],  # Cannot pass full db instance across threads
+        id=f"end_vote_{new_vote.id}",
+    )
 
-def end_routine(voting_session, paillier_cryptosystem):
-    print(f"end routine running at {datetime.now()}")
+def end_routine(vote_id, paillier_cryptosystem):
+    with scheduler.app.app_context():
+        print(f"end routine running at {datetime.now()}")
+        voting_session = db.session.get(VotingSession, vote_id)
 
-    voting_receipts = db.session.scalars(
-        sa.select(VoterChoice.receipt).where(VoterChoice.voting_session_id == voting_session.id)).all()
-    if not voting_receipts:
-        raise ValueError("No Votes Were Submitted.")
-    # random.shuffle(voting_receipts)  This has been taken out for the merkle lookup to work and also likely doesn't affect security at all
-    merkle_tree = MerkleTree(voting_receipts)
-    root = merkle_tree.get_root()
+        voting_receipts = db.session.scalars(
+            sa.select(VoterChoice.receipt).where(VoterChoice.voting_session_id == voting_session.id)).all()
+        if not voting_receipts:
+            raise ValueError("No Votes Were Submitted.")
+        # random.shuffle(voting_receipts)  This has been taken out for the merkle lookup to work and also likely doesn't affect security at all
+        merkle_tree = MerkleTree(voting_receipts)
+        root = merkle_tree.get_root()
 
-    voting_session.merkle_root = root
-    db.session.commit()
+        voting_session.merkle_root = root
+        db.session.commit()
 
-    
-    results = {}
-    decryption_shares = {}
-    voting_options = db.session.scalars(
-        sa.select(VotingOption).where(VotingOption.voting_session_id == voting_session.id))
-    for option in voting_options:
-        option.product_ciphertexts()
-        db.session.flush()
-        option.aggregate_plaintext = paillier_cryptosystem.decrypt_ciphertext(int(option.aggregate_ciphertext))
-        db.session.flush()
-
-        decryption_shares[option.option] = paillier_cryptosystem.decryption_shares
-        for option_share in paillier_cryptosystem.decryption_shares:
-            share = VoteOptionShare(
-                share_index=option_share[0],
-                decryption_share=str(option_share[1]),
-                voting_option_id=option.id,
-            )
-            db.session.add(share)
-            db.session.flush()
-            print("Share added")
         
-        print("Pushing aggregate plaintext")
-        results[option.option] = option.aggregate_plaintext
-        print("Plaintext pushed")
-    db.session.commit()
+        results = {}
+        decryption_shares = {}
+        voting_options = db.session.scalars(
+            sa.select(VotingOption).where(VotingOption.voting_session_id == voting_session.id))
+        for option in voting_options:
+            option.product_ciphertexts()
+            db.session.flush()
+            option.aggregate_plaintext = paillier_cryptosystem.decrypt_ciphertext(int(option.aggregate_ciphertext))
+            db.session.flush()
 
-    AuditLog.new_entry(voting_session.end_time, "VOTE_END", vote_id=voting_session.id)
-    Results.add_to_results(root, decryption_shares, results, voting_session.id, voting_session.end_time)
+            decryption_shares[option.option] = paillier_cryptosystem.decryption_shares
+            for option_share in paillier_cryptosystem.decryption_shares:
+                share = VoteOptionShare(
+                    share_index=option_share[0],
+                    decryption_share=str(option_share[1]),
+                    voting_option_id=option.id,
+                )
+                db.session.add(share)
+                db.session.flush()
+                print("Share added")
+            
+            print("Pushing aggregate plaintext")
+            results[option.option] = option.aggregate_plaintext
+            print("Plaintext pushed")
+        db.session.commit()
 
-    return schedule.CancelJob
+        AuditLog.new_entry(voting_session.end_time, "VOTE_END", vote_id=voting_session.id)
+        Results.add_to_results(root, decryption_shares, results, voting_session.id, voting_session.end_time)
 
 
 def add_voter_ciphertexts(vote_choice):
