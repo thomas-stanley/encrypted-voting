@@ -1,3 +1,5 @@
+import json
+
 class Results:
     FILE_PATH = "./results.jsonl"
 
@@ -8,7 +10,7 @@ class Results:
             return data
 
     @classmethod
-    def add_to_results(root_hash, decryption_shares, vote_results, vote_id, end_time):
+    def add_to_results(cls, root_hash, decryption_shares, vote_results, vote_id, end_time):
         dict_info = {  # May include all leaves at a future point (for merkle tree transparency)
             "vote_id": vote_id,
             "end_time": end_time.strftime("%Y/%m/%d, %H:%M:%S"),
