@@ -7,12 +7,12 @@ TODO:
 * ~~add css for styling~~
 * ~~Ensure merkle tree lookup and proof is working~~
 * ~~Move from schedule to alternative~~
+* ~~fix startup.sh file so it works properly on bash~~
 
 High Priority:
 * add email support for sending voting token
 
 Medium Priorty:
-* fix startup.sh file so it works properly on bash
 * host the website (potentially with https)
 * add js for styling and improving some features (such as easier merkle tree lookup)
 
