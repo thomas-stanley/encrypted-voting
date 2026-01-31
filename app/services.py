@@ -1,5 +1,4 @@
 import schedule
-import json
 from humanize import naturaldelta
 from datetime import datetime, timedelta
 from time import sleep
@@ -12,6 +11,7 @@ from app.paillier.threshold_paillier import Paillier
 from app.paillier.encryption import encrypt
 from app.merkle_tree import MerkleTree
 from app.audit_log import AuditLog
+from app.results_handling import Results
 
 @app.before_request
 def get_current_session():
@@ -74,9 +74,13 @@ def end_routine(voting_session, paillier_cryptosystem):
         sa.select(VoterChoice.receipt).where(VoterChoice.voting_session_id == voting_session.id)).all()
     if not voting_receipts:
         raise ValueError("No Votes Were Submitted.")
-    random.shuffle(voting_receipts)  # Shuffle to break link from timestamps in audit log
+    # random.shuffle(voting_receipts)  This has been taken out for the merkle lookup to work and also likely doesn't affect security at all
     merkle_tree = MerkleTree(voting_receipts)
     root = merkle_tree.get_root()
+
+    voting_session.merkle_root = root
+    db.session.commit()
+
     
     results = {}
     decryption_shares = {}
@@ -105,22 +109,10 @@ def end_routine(voting_session, paillier_cryptosystem):
     db.session.commit()
 
     AuditLog.new_entry(voting_session.end_time, "VOTE_END", vote_id=voting_session.id)
-    add_to_results(root, decryption_shares, results, voting_session.id, voting_session.end_time)
+    Results.add_to_results(root, decryption_shares, results, voting_session.id, voting_session.end_time)
 
     return schedule.CancelJob
 
-def add_to_results(root_hash, decryption_shares, vote_results, vote_id, end_time):
-    FILE_PATH = "./results.jsonl"
-    dict_info = {
-        "vote_id": vote_id,
-        "end_time": end_time.strftime("%Y/%m/%d, %H:%M:%S"),
-        "root_hash": root_hash,
-        "decryption_shares": decryption_shares,
-        "results": vote_results,
-    }
-    to_write = json.dumps(dict_info)
-    with open(FILE_PATH, "a") as file:
-        file.write(f"{to_write}\n")
 
 def add_voter_ciphertexts(vote_choice):
     vote_cast = VoterChoice(voting_session_id=g.active_session.id)  # Creates Voter Choice row

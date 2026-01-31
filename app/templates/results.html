@@ -41,12 +41,27 @@
                                         <div class="accordion-item">
                                             <h2 class="accordion-header">
                                                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseMerkle{{ entry['vote_id'] }}" aria-expanded="false" aria-controls="collapseMerkle{{ entry['vote_id'] }}">
-                                                    Merkle Root (Advanced)
+                                                    Merkle Proof (Advanced)
                                                 </button>
                                             </h2>
                                             <div id="collapseMerkle{{ entry['vote_id'] }}" class="accordion-collapse collapse" data-bs-parent="#{{ entry['vote_id'] }}Acccordion">
                                                 <div class="accordion-body">
-                                                    {{ entry["root_hash"] }}
+                                                    Root: {{ entry["root_hash"] }}
+
+                                                    <form action="" method="post" novalidate>
+                                                        {{ forms[entry["vote_id"]].hidden_tag() }}
+                                                        <div class="mt-3">
+                                                            {{ forms[entry["vote_id"]].receipt(class="form-control", placeholder="Enter receipt here...") }}<br>
+                                                            {% for error in forms[entry["vote_id"]].receipt.errors %}
+                                                                <div class="invalid-feedback d-block">
+                                                                    {{ error }}
+                                                                </div>
+                                                            {% endfor %}
+                                                        </div>
+                                                        <div class="d-grid">
+                                                            {{ forms[entry["vote_id"]].submit(class="btn btn-primary") }}
+                                                        </div>
+                                                    </form>
                                                 </div>
                                             </div>
                                         </div>

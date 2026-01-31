@@ -5,9 +5,9 @@ TODO:
 * ~~give users their receipt after voting~~
 * ~~link decryption shares in the db so they can be published - publish them all with the results~~
 * ~~add css for styling~~
+* ~~Ensure merkle tree lookup and proof is working~~
 
 High Priority:
-* Ensure merkle tree lookup and proof is working
 * add email support for sending voting token
 * add js for styling and improving some features (such as easier merkle tree lookup)
 
