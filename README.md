@@ -10,10 +10,10 @@ High Priority:
 * Ensure merkle tree lookup and proof is working
 * add email support for sending voting token
 * add js for styling and improving some features (such as easier merkle tree lookup)
-* host the website (potentially with https)
 
 Medium Priorty:
 * fix startup.sh file so it works properly on bash
+* host the website (potentially with https)
 
 Low Priority:
 * write unit tests
