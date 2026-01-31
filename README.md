@@ -9,11 +9,12 @@ TODO:
 
 High Priority:
 * add email support for sending voting token
-* add js for styling and improving some features (such as easier merkle tree lookup)
+* Move from schedule to cron
 
 Medium Priorty:
 * fix startup.sh file so it works properly on bash
 * host the website (potentially with https)
+* add js for styling and improving some features (such as easier merkle tree lookup)
 
 Low Priority:
 * write unit tests
