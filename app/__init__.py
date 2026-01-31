@@ -1,9 +1,11 @@
+import sys
 from flask import Flask
 from config import Config
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from flask_login import LoginManager
 
+sys.set_int_max_str_digits(100_000)
 app = Flask(__name__)
 app.config.from_object(Config)
 db = SQLAlchemy(app)
