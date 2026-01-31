@@ -16,6 +16,7 @@ class VotingSession(db.Model):
     public_g: so.Mapped[str] = so.mapped_column(sa.String())  # Public key elements
     public_n: so.Mapped[str] = so.mapped_column(sa.String())
     public_theta: so.Mapped[str] = so.mapped_column(sa.String())
+    merkle_root: so.Mapped[Optional[str]] = so.mapped_column(sa.String())
 
 class VoterToken(UserMixin, db.Model):  # Under Voting Session
     token_hash: so.Mapped[str] = so.mapped_column(sa.String(162), primary_key=True)  # Unsure how long string should be yet
