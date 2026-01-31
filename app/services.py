@@ -123,7 +123,7 @@ def add_to_results(root_hash, decryption_shares, vote_results, vote_id, end_time
     }
     to_write = json.dumps(dict_info)
     with open(FILE_PATH, "a") as file:
-        file.write(f"\n{to_write}")
+        file.write(f"{to_write}\n")
 
 def add_voter_ciphertexts(vote_choice):
     vote_cast = VoterChoice(voting_session_id=g.active_session.id)  # Creates Voter Choice row
