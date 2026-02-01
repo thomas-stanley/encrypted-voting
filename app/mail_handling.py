@@ -1,8 +1,10 @@
 from app import app, db, mail
 from app.models import VoterToken
+from app.audit_log import AuditLog
 from flask_mail import Message
 from secrets import token_hex
 from werkzeug.security import generate_password_hash
+from datetime import datetime
 
 class TokenSending:
 
@@ -28,3 +30,4 @@ class TokenSending:
                     recipients=[user_email],
                 )
                 conn.send(msg)
+                AuditLog.new_entry(datetime.now(), "TOKEN_SENT", email=user_email.strip().lower())
