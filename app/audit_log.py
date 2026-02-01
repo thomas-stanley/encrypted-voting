@@ -5,7 +5,7 @@ class AuditLog:
     FILE_PATH = "./logs.jsonl"
 
     @classmethod
-    def new_entry(cls, timestamp, event, token_hash=None, vote_id=None):  # In the future it may be worth adding the voting topic to the entry
+    def new_entry(cls, timestamp, event, token_hash=None, vote_id=None, email=None):  # In the future it may be worth adding the voting topic to the entry
         with open(cls.FILE_PATH, "r") as file:
             most_recent = file.read().splitlines()[-1]  # Will need improving if the file ever gets very big
             last_entry_dict = json.loads(most_recent)
@@ -32,6 +32,14 @@ class AuditLog:
                     "timestamp": timestamp.strftime("%Y/%m/%d, %H:%M:%S"),
                     "vote_id": vote_id,
                     "previous_hash": last_entry_dict["entry_hash"],            
+                }
+            elif event == "TOKEN_SENT":
+                entry = {
+                    "index": last_entry_dict["index"] + 1,
+                    "event": event,
+                    "timestamp": timestamp.strftime("%Y/%m/%d, %H:%M:%S"),
+                    "email_hash": sha256(email.encode()).hexdigest(),
+                    "previous_hash": last_entry_dict["entry_hash"], 
                 }
             else:
                 raise ValueError("An Invalid Event Was Passed.")

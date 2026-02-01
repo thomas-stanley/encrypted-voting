@@ -6,6 +6,7 @@ from app import app, db, scheduler
 from app.models import VotingSession, VotingOption, VoterChoice, VoterCiphertext, VoteOptionShare
 from app.paillier.threshold_paillier import Paillier
 from app.paillier.encryption import encrypt
+from app.mail_handling import TokenSending
 from app.merkle_tree import MerkleTree
 from app.audit_log import AuditLog
 from app.results_handling import Results
@@ -59,6 +60,7 @@ def start_vote(topic: str, vote_options: list, duration: int):
         db.session.add(new_option)
     db.session.commit()
 
+    TokenSending(new_vote)
     # Wait for end of vote
     scheduler.add_job(
         func=end_routine,
