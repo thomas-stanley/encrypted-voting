@@ -72,7 +72,7 @@ def vote():
     if form.validate_on_submit():
         current_user.set_time()  # Adds timestamp
         db.session.commit()
-        AuditLog.new_entry(current_user.spent_at, "VOTE_CAST", current_user.token_hash)
+        AuditLog.new_entry(current_user.spent_at, "VOTE_CAST", token_hash=current_user.token_hash)
         logout_user()
 
         vote_choice = form.vote_options.data
