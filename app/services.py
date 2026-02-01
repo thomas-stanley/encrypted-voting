@@ -1,7 +1,5 @@
 from humanize import naturaldelta
 from datetime import datetime, timedelta
-from time import sleep
-from Crypto.Random import random
 from flask import g
 import sqlalchemy as sa
 from app import app, db, scheduler
