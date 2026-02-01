@@ -25,7 +25,6 @@ def results():
     voting_info = get_current_info()
     results_tuple = Results.get_results()
     forms = {entry["vote_id"]: MerkleForm(prefix=str(entry["vote_id"])) for entry in results_tuple}
-    merkle_proof = None
 
     for vote_id, form in forms.items():
         if form.validate_on_submit():
