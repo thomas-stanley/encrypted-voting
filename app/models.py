@@ -8,7 +8,7 @@ from flask_login import UserMixin
 from app import db, login
 
 
-class VotingSession(db.Model):
+class VotingSession(db.Model):  # Basee voting_session table, indexed by id
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
     topic: so.Mapped[str] = so.mapped_column(sa.String(64), index=True)
     start_time: so.Mapped[datetime] = so.mapped_column(sa.TIMESTAMP(), index=True)
@@ -18,46 +18,46 @@ class VotingSession(db.Model):
     public_theta: so.Mapped[str] = so.mapped_column(sa.String())
     merkle_root: so.Mapped[Optional[str]] = so.mapped_column(sa.String())
 
-class VoterToken(UserMixin, db.Model):  # Under Voting Session
-    token_hash: so.Mapped[str] = so.mapped_column(sa.String(162), primary_key=True)  # Unsure how long string should be yet
-    spent_at: so.Mapped[Optional[datetime]] = so.mapped_column(sa.TIMESTAMP(), index=True)  # DateTime works with or without brackets
+class VoterToken(UserMixin, db.Model):  # With voting_session foreign key, indexed by token_hash
+    token_hash: so.Mapped[str] = so.mapped_column(sa.String(162), primary_key=True)
+    spent_at: so.Mapped[Optional[datetime]] = so.mapped_column(sa.TIMESTAMP(), index=True)
     voting_session_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey(VotingSession.id), index=True)
 
     def __repr__(self):
         return f"<Token Hash: {self.token_hash}>"
 
-    def get_id(self):  # Load_user by default tries to find 'id' which doesn't exist in my schema so this is required instead
+    def get_id(self):
         return self.token_hash
 
-    def check_token(self, token):
+    def check_token(self, token):  # Hashes an entered voting token and compares it to the table entry
         return check_password_hash(self.token_hash, token)
     
-    def set_time(self):
+    def set_time(self):  # Fetches the current time and sets spent_at to this
         self.spent_at = datetime.now()
 
 @login.user_loader
-def load_user(token_hash):
+def load_user(token_hash):  # Used for creating a login instance after a user enters their token
     return db.session.get(VoterToken, token_hash)
 
-class VoterChoice(db.Model):  # Under Voting Session
+class VoterChoice(db.Model):  # With voting_session foreign key, indexed by id
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
     receipt: so.Mapped[Optional[str]] = so.mapped_column(sa.String(256))
     voting_session_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey(VotingSession.id), index=True)
 
-    def generate_receipt(self):
+    def generate_receipt(self):  # Concatenates the ciphertexts and hashes them, storing the result in receipt
         voter_ciphertexts = db.session.scalars(
             sa.select(VoterCiphertext.ciphertext).where(VoterCiphertext.voter_choice_id == self.id))
         to_hash = "".join(encrypted_vote for encrypted_vote in voter_ciphertexts)
         self.receipt = sha256(to_hash.encode()).hexdigest()                
 
-class VotingOption(db.Model):  # Under Voting Session
+class VotingOption(db.Model):  # With voting_session foreign key, indexed by id
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
     option: so.Mapped[str] = so.mapped_column(sa.String(256), index=True)
     aggregate_ciphertext: so.Mapped[Optional[str]] = so.mapped_column(sa.String())
     aggregate_plaintext: so.Mapped[Optional[int]] = so.mapped_column(sa.Integer())
     voting_session_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey(VotingSession.id), index=True)
 
-    def product_ciphertexts(self):
+    def product_ciphertexts(self):  # Calculates the product of all ciphertexts for the voting option, storing the result in aggregate_ciphertext
         option_ciphertexts = db.session.scalars(
             sa.select(VoterCiphertext.ciphertext).where(VoterCiphertext.voting_option_id == self.id))
         ciphertext_product = 1
@@ -65,13 +65,13 @@ class VotingOption(db.Model):  # Under Voting Session
             ciphertext_product *= int(cipher)
         self.aggregate_ciphertext = str(ciphertext_product)
 
-class VoteOptionShare(db.Model):  # Under Voting Option
+class VoteOptionShare(db.Model):  # With voting_option foreign key, indexed by id
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
-    share_index: so.Mapped[int] = so.mapped_column(sa.Integer())  # j value
+    share_index: so.Mapped[int] = so.mapped_column(sa.Integer())  # j value in app/paillier/threshold_paillier.py
     decryption_share: so.Mapped[str] = so.mapped_column(sa.String())
     voting_option_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey(VotingOption.id), index=True)
 
-class VoterCiphertext(db.Model):  # Under Voter Choice and Voting Option
+class VoterCiphertext(db.Model):  # With voter_choice AND voting_option foreign keys, indexed by id
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
     ciphertext: so.Mapped[str] = so.mapped_column(sa.String())
     voter_choice_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey(VoterChoice.id), index=True)
