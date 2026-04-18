@@ -8,7 +8,7 @@ from flask_login import UserMixin
 from app import db, login
 
 
-class VotingSession(db.Model):  # Basee voting_session table, indexed by id
+class VotingSession(db.Model):  # Base voting_session table, indexed by id
     id: so.Mapped[int] = so.mapped_column(primary_key=True)
     topic: so.Mapped[str] = so.mapped_column(sa.String(64), index=True)
     start_time: so.Mapped[datetime] = so.mapped_column(sa.TIMESTAMP(), index=True)
