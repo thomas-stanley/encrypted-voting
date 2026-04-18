@@ -9,6 +9,6 @@ flask_wtf==1.2.2
 humanize==4.15.0
 pycryptodome==3.23.0
 python-dotenv==1.2.2
-SQLAlchemy==2.0.48
-Werkzeug==3.1.6
+SQLAlchemy==2.0.49
+Werkzeug==3.1.8
 WTForms==3.2.1
