@@ -1,35 +1,35 @@
 from hashlib import sha256
 
-class MerkleNode:  # Potentially split this into leaves and other nodes
-    def __init__(self, left=None, right=None, value_hash=None, leaf_index=None):
+class MerkleNode:
+    def __init__(self, left=None, right=None, value_hash=None, leaf_index=None):  # Each node in the tree has attributes of their children and their parent
         self.left = left
         self.right = right
         self.leaf_index = leaf_index
         self.parent = None
 
-        if value_hash is not None:
-            self.value_hash = value_hash  # Should be prehashed
+        if value_hash is not None:  # Calculates the hash of the node
+            self.value_hash = value_hash
         else:
             combined = (left.value_hash + right.value_hash) if right else (left.value_hash + left.value_hash)  # Duplicate left if missing a right child due to odd amount
             self.value_hash = sha256(combined.encode()).hexdigest()
         
-        if self.left:
+        if self.left:  # Checks for children and makes this node their parent if so
             self.left.parent = self
         if self.right:
             self.right.parent = self
 
 class MerkleTree:
     def __init__(self, leaves):
-        self.leaves = [MerkleNode(value_hash=v, leaf_index=v_index) for v_index, v in enumerate(leaves)]  # Maybe merge this with leaf_lookup to reduce number of iterations of leaves
-        self.leaf_lookup = {leaf.value_hash: leaf.leaf_index for leaf in self.leaves}  # Makes proof faster as O(1)
-        self.root = self._build_tree(self.leaves)
+        self.leaves = [MerkleNode(value_hash=v, leaf_index=v_index) for v_index, v in enumerate(leaves)]
+        self.leaf_lookup = {leaf.value_hash: leaf.leaf_index for leaf in self.leaves}  # Leaf lookup dictionary for faster Merkle proof generation
+        self.root = self._build_tree(self.leaves)  # Recursively builds tree up to the root, starting with the pre-defined leaves
 
 
-    def _build_tree(self, nodes):
+    def _build_tree(self, nodes):  # Recursively scales up the tree, level by level
         if len(nodes) == 1:  # Base case when at the root
             return nodes[0]
         next_level = []
-        for node_index in range(0, len(nodes), 2):
+        for node_index in range(0, len(nodes), 2):  # Pairs nodes on the level and creates parents for them
             left = nodes[node_index]
             right = nodes[node_index + 1] if node_index + 1 < len(nodes) else None  # No value for right if it's odd end of level
             parent = MerkleNode(left, right)
@@ -40,14 +40,13 @@ class MerkleTree:
         return self.root.value_hash
 
     def get_proof(self, user_hash):
-        user_leaf_index = self.leaf_lookup.get(user_hash)
-        if user_leaf_index == None:  # Exit if user's hash is not a leaf
+        user_leaf_index = self.leaf_lookup.get(user_hash)  # Fetches the user's leaf index from the lookup dictionary
+        if user_leaf_index is None:  # Exit if user's hash is not a leaf
             return None
         
         proof = []
         current = self.leaves[user_leaf_index]
-        while current.parent:
-            
+        while current.parent:  # While the root has not yet been reached, add to the proof the hash of the OTHER child of the parent to the current node
             parent = current.parent
             if parent.left == current:
                 sibling = parent.right
@@ -63,9 +62,8 @@ class MerkleTree:
         return proof
     
 def verify_proof(user_hash, proof, merkle_root):
-    
     current = user_hash
-    for sibling_hash, side in proof:
+    for sibling_hash, side in proof:  # Concatenates the hashes together based on which side the other child was on in the tree
         if side == "R":
             combined = current + sibling_hash  # Sibling on right side
         elif side == "L":
@@ -74,16 +72,4 @@ def verify_proof(user_hash, proof, merkle_root):
             raise Exception("An error with the sibling side occurred.")
         current = sha256(combined.encode()).hexdigest()
     
-    return current == merkle_root
-
-
-if __name__=="__main__":
-    test_leaves = [1, 2, 3, 4, 5, 6, 7, 8 , 9, 10]
-    hashed_test_leaves = [sha256(str(i).encode()).hexdigest() for i in test_leaves]
-    print(hashed_test_leaves)
-    test_tree = MerkleTree(hashed_test_leaves)
-    proof = test_tree.get_proof("6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b")  # Test for 1
-    print("----")
-    print(test_tree.get_root())
-    print("----")
-    print(verify_proof("6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b", proof, test_tree.get_root()))
+    return current == merkle_root  # Verifies that the result of the Merkle proof is the same as that of the Merkle root
