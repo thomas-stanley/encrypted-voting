@@ -1,10 +1,10 @@
-{% extends "base.html" %}
+{% extends "base.html" %} <!--Inherits content from app/templates/base.html-->
 
-{% block content %} <!-- Should add pagination in the future-->
+{% block content %}
     <div class="container-fluid mt-3">
         <div class="row justify-content-center">
-            <div class="col-md-12"> <!-- May change this at some later point-->
-                <div class="accordion" id="logsAccordion">
+            <div class="col-md-12">
+                <div class="accordion" id="logsAccordion"> <!--Accordion used to allow the user to expand and collapse log entries as desired-->
                     <h1 class="mb-3">Logs</h1>
                     {% for entry in log_tuple %}
                         <div class="accordion-item">
@@ -17,7 +17,7 @@
                                 <div class="accordion-body">
                                     <ul class="list-group">
                                         {% for log_datum in entry.items() %}
-                                            {% if log_datum[0] not in ("index", "event") %} <!-- Don't repeat information given in the accordion header-->
+                                            {% if log_datum[0] not in ("index", "event") %} <!-- Prevents repeating information given in the accordion header-->
                                                 <li class="list-group-item"> {{ log_datum[0] }}: {{ log_datum[1] }} </li>
                                             {% endif %}
                                         {% endfor %}
