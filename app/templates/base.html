@@ -1,38 +1,46 @@
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang="en-GB" data-bs-theme="light">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>
+        <title> <!--Change title to reflect voting topic if a vote is active-->
             {% if title %}
                 {{ title }} - Voting App
             {% else %}
                 Voting App
             {% endif %}
         </title>
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" 
+        <!--Imports bootstrap styles-->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
               rel="stylesheet" 
               integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" 
               crossorigin="anonymous">
     </head>
     <body>
-        <nav class="navbar navbar-expand-lg bg-body-secondary">
+        <nav class="navbar navbar-expand-lg bg-body-secondary"> <!--Navbar contains links to parts of the website-->
             <div class="container-fluid">
                 <div class="navbar-nav">
                     <a class="nav-link" href="{{ url_for('index') }}">Home</a>
                     <a class="nav-link" href="{{ url_for('logs') }}">Logs</a>
                     <a class="nav-link" href="{{ url_for('results') }}">Results</a>
                     {% if current_user.is_anonymous %}
-                    <a class="nav-link" href="{{ url_for('login') }}">Login</a>
+                    <a class="nav-link" href="{{ url_for('login') }}">Login</a> <!--If user is logged in, change 'login' link to 'vote' and 'logout' links-->
                     {% else %}
                     <a class="nav-link" href="{{ url_for('vote') }}">Vote</a>
                     <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
                     {% endif %}
                     <a class="nav-link" href="{{ url_for('create_vote') }}">Create Vote</a>
                 </div>
+                <div class="navbar-nav" id="themeToggle"> <!--Added light-dark theme button based on user feedback-->
+                    <button class="btn btn-link nav-link">
+                        <span id="theme">
+                            Change Theme
+                        </span>
+                    </button>
+                </div>
             </div>
         </nav>
-        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% with messages = get_flashed_messages(with_categories=true) %} <!--Logic for alerts (flashes) to be displayed-->
             {% if messages %}
                 <div class="container-fluid mt-1">
                     {% for category, message in messages %}
@@ -48,6 +56,26 @@
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.min.js" 
                 integrity="sha384-G/EV+4j2dNv+tEPo3++6LCgdCROaejBqfUeNjuKAiuXbjrxilcCdDz6ZAVfHWe1Y" 
                 crossorigin="anonymous">
+        </script>
+        <!--Logic for the light-dark theme button to switch dynamically on-click-->
+        <script> 
+            const storageKey = 'user-theme';
+            const toggleBtn = document.getElementById("themeToggle")
+            const htmlElement = document.documentElement;
+
+            const applyTheme = (theme) => {
+                htmlElement.setAttribute("data-bs-theme", theme);
+                localStorage.setItem(storageKey, theme);
+            };
+            
+            const savedTheme = localStorage.getItem(storageKey) || "light";
+            applyTheme(savedTheme);
+
+            toggleBtn.addEventListener("click", () => {
+                const currentTheme = htmlElement.getAttribute("data-bs-theme");
+                const newTheme = currentTheme === "dark" ? "light" : "dark";
+                applyTheme(newTheme);
+            });
         </script>
     </body>
 </html>
