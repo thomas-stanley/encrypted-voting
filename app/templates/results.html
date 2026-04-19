@@ -1,25 +1,25 @@
-{% extends "base.html" %}
+{% extends "base.html" %} <!--Inherits content from app/templates/base.html-->
 
 {% block content %}
     <div class="container-fluid mt-3">
         <div class="row justify-content-center">
-            <div class="col-md-12"> <!-- May change this at some later point-->
-                {% if voting_info %}
+            <div class="col-md-12"> 
+                {% if voting_info %} <!--If there is an active vote, gives information on when the vote results will appear-->
                     <h1>Voting Results Will Appear Here Once Vote Finishes in {{ voting_info.time_remaining }}.</h1>
                     <h2>Below are Past Vote Results:</h2>
                 {% else %}
                     <h1>Voting Results</h1>
                 {% endif %}
-                <div class="accordion" id="resultsAccordion">
+                <div class="accordion" id="resultsAccordion"> <!--Accordion used to allow the user to expand and collapse results entries as desired-->
                     {% for entry in results_tuple %}
-                        <div class="accordion-item">
+                        <div class="accordion-item"> <!--Most recent vote is open by default, as is the results section within it-->
                             <h2 class="accordion-header">
                                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ entry['vote_id'] }}"  aria-expanded="false" aria-controls="collapse{{ entry['vote_id'] }}">
                                     Vote {{ entry["vote_id"] }} ending at {{ entry["end_time"] }}
                                 </button>
                             </h2>
                             <div id="collapse{{ entry['vote_id'] }}" class="accordion-collapse collapse" data-bs-parent="#resultsAccordion">
-                                <div class="accordion-body">
+                                <div class="accordion-body"> <!--Accordion within each vote, showing results, merkle root, and decryption shares-->
                                     <div class="accordion" id="{{ entry['vote_id'] }}Acccordion">
                                         <div class="accordion-item">
                                             <h2 class="accordion-header">
@@ -48,7 +48,7 @@
                                                 <div class="accordion-body">
                                                     Root: {{ entry["root_hash"] }}
 
-                                                    <form action="" method="post" novalidate>
+                                                    <form action="" method="post" novalidate> <!--Form for where the user can submit their voting receipt-->
                                                         {{ forms[entry["vote_id"]].hidden_tag() }}
                                                         <div class="mt-3">
                                                             {{ forms[entry["vote_id"]].receipt(class="form-control", placeholder="Enter receipt here...") }}<br>
@@ -65,7 +65,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <div class="accordion-item">
+                                        <div class="accordion-item"> <!--Shows each decryption share-->
                                             <h2 class="accordion-header">
                                                 <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseShares{{ entry['vote_id'] }}" aria-expanded="false" aria-controls="collapseShares{{ entry['vote_id'] }}">
                                                     Decryption Shares (Advanced)
