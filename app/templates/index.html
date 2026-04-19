@@ -1,10 +1,31 @@
-{% extends "base.html" %}
+{% extends "base.html" %} <!--Inherits content from app/templates/base.html-->
 
 {% block content %}
-    {% if voting_info %}
+    {% if voting_info %} <!--Displays specific voting information when there is an active vote-->
         <h1 class="text-center">The Current Vote is for {{ voting_info.topic }}</h1>
         <h2 class="text-center">This Vote ends in {{ voting_info.time_remaining }}</h2>
-    {% else %}
+        <h2 class="text-center">How Voting Works:</h2>
+        <ul class="list-group list-group-numbered">
+            <li class="list-group-item text-center">Eligible voters should receive an email of their voting token.</li>
+            <li class="list-group-item text-center">Navigate to the 'login' page, enter the voting token, and log in.</li>
+            <li class="list-group-item text-center">Cast a vote.</li>
+            <li class="list-group-item text-center">Copy the receipt that pops up after voting as this can be used later to verify the vote.</li>
+            <li class="list-group-item text-center">Navigate to the 'logs' page and check the most recent entry to verify that it matches up with your vote.</li>
+            <li class="list-group-item text-center">Once the vote ends, navigate to the 'results' page to see the outcome of the vote.</li>
+            <li class="list-group-item text-center">Optionally, navigate to the 'Merkle Proof' section of the results and submit your receipt to verify your vote.</li>
+        </ul>
+    {% else %} <!--Displays generic voting information when there is no active vote-->
         <h1 class="text-center">There is no Current Vote</h1>
+        <h2 class="text-center">How Voting Works:</h2>
+        <ul class="list-group list-group-numbered">
+            <li class="list-group-item text-center">Wait for a vote to be started.</li>
+            <li class="list-group-item text-center">Once a vote commences, eligible voters should receive an email of their voting token.</li>
+            <li class="list-group-item text-center">Navigate to the 'login' page, enter the voting token, and log in.</li>
+            <li class="list-group-item text-center">Cast a vote.</li>
+            <li class="list-group-item text-center">Copy the receipt that pops up after voting as this can be used later to verify the vote.</li>
+            <li class="list-group-item text-center">Navigate to the 'logs' page and check the most recent entry to verify that it matches up with your vote.</li>
+            <li class="list-group-item text-center">Once the vote ends, navigate to the 'results' page to see the outcome of the vote.</li>
+            <li class="list-group-item text-center">Optionally, navigate to the 'Merkle Proof' section of the results and submit your receipt to verify your vote.</li>
+        </ul>
     {% endif %}
 {% endblock %}
