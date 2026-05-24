@@ -1,16 +1,13 @@
 TODO:
-
-* ~~link voter token to the specific voting session~~
-* ~~fix the infinite loop in the schedule for the end routine~~
-* ~~give users their receipt after voting~~
-* ~~link decryption shares in the db so they can be published - publish them all with the results~~
-* ~~add css for styling~~
-* ~~Ensure merkle tree lookup and proof is working~~
-* ~~Move from schedule to alternative~~
-* ~~fix startup.sh file so it works properly on bash~~
-* ~~add email support for sending voting token~~
-
 High Priority:
+* ~~Improve prototyping section in Analysis~~
+* ~~Make video for Testing~~
+* ~~Do evaluation (including form and test with users)~~
+* ~~Improve look of whole document~~
+* ~~Do comments for code and update code lines in design~~
+* ~~Paste code in appendix~~
+
+
 
 Medium Priorty:
 * host the website (potentially with https)
