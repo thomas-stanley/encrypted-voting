@@ -1,3 +1,5 @@
+A detailed write-up on this project is available [here](https://github.com/thomas-stanley/encrypted-voting/blob/main/EncryptedVotingProtocol.pdf).
+
 Requirements in .env:
 ```
 SECRET_KEY='SOME SECRET KEY'
